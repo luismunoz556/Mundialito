@@ -1,0 +1,22 @@
+{
+  "name": "mundialito",
+  "version": "1.0.0",
+  "description": "App mundialito",
+  "license": "ISC",
+  "author": "luis.munoz",
+  "type": "module",
+  "main": "gulpfile.js",
+  "scripts": {
+    "build": "gulp js css imagenes",
+    "dev": "gulp"
+  },
+  "devDependencies": {
+    "glob": "^10.4.5",
+    "gulp": "^5.0.0",
+    "gulp-cli": "^2.3.0",
+    "gulp-sass": "^5.1.0",
+    "gulp-terser": "^2.1.0",
+    "sass": "^1.80.0",
+    "sharp": "^0.33.0"
+  }
+}

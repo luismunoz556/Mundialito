@@ -1,0 +1,209 @@
+<?php
+
+
+$equiposPorId = $equiposPorId ?? [];
+$pronosticosPorPartido = $pronosticosPorPartido ?? [];
+$puntosPorPartido = $puntosPorPartido ?? [];
+
+$urlEscudo = static function (string $base, ?string $logo): ?string {
+    $logo = trim((string) $logo);
+    if ($logo === '') {
+        return null;
+    }
+    $archivo = preg_match('/\.\w{2,4}$/i', $logo) ? $logo : $logo . '.webp';
+    $base = str_replace('public/', '', $archivo);
+    return $base;
+};
+?>
+<div class="contenedor-principal">
+    <div class="pronosticos-encabezado">
+        <h2>Registro de pronósticos</h2>
+        <p>Indica el marcador que pronosticas para cada partido disponible.</p>
+    </div>
+
+    <?php if (empty($partidos)): ?>
+        <p class="registro-partidos__vacio">
+            No hay partidos liberados aún. Cuando un administrador libere jornadas, aparecerán aquí.
+        </p>
+    <?php else: ?>
+        <div class="registro-partidos">
+            <?php
+            $jornadaCabecera = null;
+            foreach ($partidos as $partido):
+                $idLocal = (int) ($partido->id_eqL ?? 0);
+                $idVis = (int) ($partido->id_eqV ?? 0);
+                $eqL = $equiposPorId[$idLocal] ?? null;
+                $eqV = $equiposPorId[$idVis] ?? null;
+                $nombreL = $eqL->nombre ?? 'Local';
+                $nombreV = $eqV->nombre ?? 'Visitante';
+                $srcL = $urlEscudo($baseUrl, $eqL->logo ?? '');
+                $srcV = $urlEscudo($baseUrl, $eqV->logo ?? '');
+                $hora = trim((string) ($partido->hra_partido ?? ''));
+                $j = $partido->jornada ?? '';
+                $pronosticoActual = $pronosticosPorPartido[(int) $partido->id] ?? null;
+                $valorLocal = $pronosticoActual ? (int) ($pronosticoActual->marcador_local ?? 0) : null;
+                $valorVisitante = $pronosticoActual ? (int) ($pronosticoActual->marcador_visitante ?? 0) : null;
+                $puedeEditarPronostico = $partido->permiteEdicionPronostico();
+                $limiteEdicion = $partido->limiteEdicionPronostico();
+                $textoLimiteEdicion = $limiteEdicion ? $limiteEdicion->format('d/m/Y H:i') : '';
+                $puntosGanados = $puntosPorPartido[(int) $partido->id] ?? null;
+                $resultadoOficialDisponible = $puntosGanados !== null;
+                if ($jornadaCabecera !== $j):
+                    $jornadaCabecera = $j;
+                    ?>
+                    <h3 class="registro-partidos__jornada-titulo">Jornada <?php echo s((string) $j); ?></h3>
+                <?php endif; ?>
+
+                <div
+                    class="registro-partidos__item<?php echo $puedeEditarPronostico ? '' : ' registro-partidos__item--cerrado'; ?>"
+                    data-partido-id="<?php echo (int) $partido->id; ?>"
+                    data-usuario-id="<?php echo (int) ($_SESSION['id'] ?? 0); ?>"
+                    <?php if (!$puedeEditarPronostico): ?>data-edicion-cerrada="1"<?php endif; ?>
+                >
+                    <div class="registro-partidos__principal">
+                        <article class="registro-partidos__card" aria-labelledby="partido-<?php echo (int) $partido->id; ?>-titulo">
+                            <div class="registro-partidos__meta">
+                                <span id="partido-<?php echo (int) $partido->id; ?>-titulo" class="registro-partidos__vs-label">
+                                    Partido #<?php echo (int) $partido->id; ?>
+                                </span>
+                                <?php if ($hora !== ''): ?>
+                                    <time class="registro-partidos__hora" datetime="<?php echo s($hora); ?>">
+                                        <?php echo s($hora); ?>
+                                    </time>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="registro-partidos__fila">
+                                <div class="registro-partidos__equipo registro-partidos__equipo--local">
+                                    <div class="registro-partidos__escudo-wrap">
+                                        <?php if ($srcL): ?>
+                                            <img
+                                                class="registro-partidos__escudo"
+                                                src="<?php echo s($srcL); ?>"
+                                                alt=""
+                                                width="56"
+                                                height="56"
+                                                loading="lazy"
+                                            >
+                                        <?php else: ?>
+                                            <span class="registro-partidos__escudo registro-partidos__escudo--placeholder" aria-hidden="true">
+                                                <?php echo s(mb_substr($nombreL, 0, 1, 'UTF-8')); ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <span class="registro-partidos__nombre-equipo"><?php echo s($nombreL); ?></span>
+                                </div>
+
+                                <div class="registro-partidos__marcadores" role="group" aria-label="Marcador pronosticado">
+                                    <label class="registro-partidos__marcador-label">
+                                        <span class="visually-hidden"><?php echo s($nombreL); ?> goles</span>
+                                        <input
+                                            type="number"
+                                            class="registro-partidos__input-marcador"
+                                            data-marcador="local"
+                                            name="marcador[<?php echo (int) $partido->id; ?>][local]"
+                                            inputmode="numeric"
+                                            min="0"
+                                            max="99"
+                                            step="1"
+                                            placeholder="0"
+                                            autocomplete="off"
+                                            <?php if (!$puedeEditarPronostico): ?>readonly disabled<?php endif; ?>
+                                            value="<?php echo is_null($valorLocal) ? '' : s((string) $valorLocal); ?>"
+                                        >
+                                    </label>
+                                    <span class="registro-partidos__separador" aria-hidden="true">—</span>
+                                    <label class="registro-partidos__marcador-label">
+                                        <span class="visually-hidden"><?php echo s($nombreV); ?> goles</span>
+                                        <input
+                                            type="number"
+                                            class="registro-partidos__input-marcador"
+                                            data-marcador="visitante"
+                                            name="marcador[<?php echo (int) $partido->id; ?>][visitante]"
+                                            inputmode="numeric"
+                                            min="0"
+                                            max="99"
+                                            step="1"
+                                            placeholder="0"
+                                            autocomplete="off"
+                                            <?php if (!$puedeEditarPronostico): ?>readonly disabled<?php endif; ?>
+                                            value="<?php echo is_null($valorVisitante) ? '' : s((string) $valorVisitante); ?>"
+                                        >
+                                    </label>
+                                </div>
+
+                                <div class="registro-partidos__equipo registro-partidos__equipo--visitante">
+                                    <div class="registro-partidos__escudo-wrap">
+                                        <?php if ($srcV): ?>
+                                            <img
+                                                class="registro-partidos__escudo"
+                                                src="<?php echo s($srcV); ?>"
+                                                alt=""
+                                                width="56"
+                                                height="56"
+                                                loading="lazy"
+                                            >
+                                        <?php else: ?>
+                                            <span class="registro-partidos__escudo registro-partidos__escudo--placeholder" aria-hidden="true">
+                                                <?php echo s(mb_substr($nombreV, 0, 1, 'UTF-8')); ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <span class="registro-partidos__nombre-equipo"><?php echo s($nombreV); ?></span>
+                                </div>
+                            </div>
+                        </article>
+                        <aside class="registro-partidos__resultado">
+                            <?php if ($resultadoOficialDisponible): ?>
+                                <p class="registro-partidos__resultado-titulo">Marcador oficial</p>
+                                <p class="registro-partidos__resultado-valor">
+                                    <?php echo (int) $partido->mar_Lo; ?> - <?php echo (int) $partido->mar_V; ?>
+                                </p>
+                                <?php if ($puntosGanados !== null): ?>
+                                    <p class="registro-partidos__resultado-puntos-label">Puntos ganados</p>
+                                    <p class="registro-partidos__resultado-puntos">
+                                        <?php echo (int) $puntosGanados; ?> pts
+                                    </p>
+                                <?php else: ?>
+                                    <p class="registro-partidos__resultado-pendiente">Puntos pendientes de actualizar.</p>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <p class="registro-partidos__resultado-titulo">Marcador No Registrado</p>
+                                <p class="registro-partidos__resultado-pendiente">Aún no se ha registrado el resultado de este partido.</p>
+                            <?php endif; ?>
+                        </aside>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn--principal btn-guardar"
+                        data-partido-id="<?php echo (int) $partido->id; ?>"
+                        data-usuario-id="<?php echo (int) ($_SESSION['id'] ?? 0); ?>"
+                        aria-label="Guardar pronóstico del partido <?php echo (int) $partido->id; ?>"
+                        <?php echo $puedeEditarPronostico ? '' : 'disabled'; ?>
+                    >
+                        Guardar
+                    </button>
+                    <?php if (!$puedeEditarPronostico): ?>
+                        <p class="registro-partidos__aviso-plazo">
+                            <?php if ($textoLimiteEdicion !== ''): ?>
+                                Plazo cerrado: solo se podía registrar o editar hasta el <?php echo s($textoLimiteEdicion); ?> (1 h antes del partido).
+                            <?php else: ?>
+                                No hay horario de partido válido; no se pueden guardar pronósticos hasta que un administrador lo configure.
+                            <?php endif; ?>
+                        </p>
+                    <?php endif; ?>
+                    <p class="registro-partidos__estado-guardado" aria-live="polite">
+                        <?php
+                        if ($pronosticoActual && $puedeEditarPronostico) {
+                            echo 'Ya tienes un pronóstico guardado para este partido.';
+                        } elseif ($pronosticoActual && !$puedeEditarPronostico) {
+                            echo 'Pronóstico registrado; el plazo de edición ya cerró.';
+                        }
+                        ?>
+                    </p>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>

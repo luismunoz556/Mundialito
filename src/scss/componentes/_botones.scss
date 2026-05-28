@@ -1,0 +1,84 @@
+@use '../base/variables' as v;
+
+// ============================================
+// COMPONENTE: Botones
+// ============================================
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  font-family: v.$fuente_principal;
+  font-weight: v.$bold;
+  transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: 2px solid v.$azul;
+    outline-offset: 2px;
+  }
+}
+
+// ----- Botón principal (CTA) -----
+.btn--principal {
+  padding: 1rem 2.25rem;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, v.$azul 0%, darken(v.$azul, 6%) 100%);
+  color: v.$blanco;
+  box-shadow: 0 4px 14px rgba(32, 189, 169, 0.35);
+
+  &:hover {
+    background: linear-gradient(135deg, lighten(v.$azul, 4%) 0%, v.$azul 100%);
+    color: v.$blanco;
+    box-shadow: 0 6px 24px rgba(32, 189, 169, 0.45);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(32, 189, 169, 0.3);
+  }
+}
+
+// ----- Botón secundario (borde) -----
+.btn--secundario {
+  padding: 1rem 2.25rem;
+  font-size: 1.5rem;
+  background: transparent;
+  color: v.$blanco;
+  border: 2px solid rgba(v.$blanco, 0.7);
+
+  &:hover {
+    background: rgba(v.$blanco, 0.12);
+    border-color: v.$blanco;
+    color: v.$blanco;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// ----- Botón header / login (compacto) -----
+.btn--login {
+  padding: 0.7rem 1.4rem;
+  font-size: 1.35rem;
+  background: linear-gradient(135deg, v.$azul 0%, darken(v.$azul, 6%) 100%);
+  color: v.$blanco;
+  box-shadow: 0 2px 10px rgba(32, 189, 169, 0.3);
+
+  &:hover {
+    background: linear-gradient(135deg, lighten(v.$azul, 4%) 0%, v.$azul 100%);
+    color: v.$blanco;
+    box-shadow: 0 4px 16px rgba(32, 189, 169, 0.4);
+    transform: translateY(-1px);
+  }
+}

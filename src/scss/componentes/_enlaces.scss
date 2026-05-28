@@ -1,0 +1,44 @@
+@use '../base/variables' as v;
+
+// Enlaces del header: estilo texto limpio, sin caja
+.portada-header .btn_enlaces {
+  color: v.$blancoSuave;
+  padding: 0.5rem 0;
+  font-weight: v.$regular;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  border: none;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: none;
+  position: relative;
+  transition: color 0.2s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 1px;
+    background: v.$azul;
+    transition: width 0.2s ease;
+  }
+
+  &:hover {
+    color: v.$blanco;
+    background: transparent;
+    border: none;
+    transform: none;
+    box-shadow: none;
+
+    &::after {
+      width: 100%;
+    }
+  }
+
+  &:active {
+    transform: none;
+  }
+}
