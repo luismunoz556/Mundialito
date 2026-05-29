@@ -57,6 +57,48 @@ function actualizarMarcadores() {
 //window.guardarPronostico = guardarPronostico;
 
 
+function formatearMoneda(valor) {
+    return valor.toLocaleString('es-MX', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function animarContadoresBolsa() {
+    const contadores = document.querySelectorAll('[data-bolsa-contador]');
+    if (!contadores.length) {
+        return;
+    }
+
+    const duracion = 1400;
+
+    contadores.forEach((elemento) => {
+        const total = Number.parseFloat(elemento.dataset.bolsaTotal ?? '0');
+        if (!Number.isFinite(total)) {
+            return;
+        }
+
+        const incluyeSimbolo = elemento.classList.contains('bolsa-premio__puesto-monto');
+        const inicio = performance.now();
+
+        function tick(ahora) {
+            const progreso = Math.min((ahora - inicio) / duracion, 1);
+            const ease = 1 - Math.pow(1 - progreso, 3);
+            const actual = total * ease;
+            const texto = formatearMoneda(actual);
+            elemento.textContent = incluyeSimbolo ? `$${texto}` : texto;
+
+            if (progreso < 1) {
+                requestAnimationFrame(tick);
+            }
+        }
+
+        requestAnimationFrame(tick);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', animarContadoresBolsa);
+
 document.addEventListener('click', function (event) {
     const boton = event.target.closest('.btn-guardar');
     const botonMarcarResultados = event.target.closest('.btn-marcar-resultados');

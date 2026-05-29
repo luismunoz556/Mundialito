@@ -1,18 +1,42 @@
-<div class="contenedor-principal">
-    <?php $marcadoresActualizados = $marcadoresActualizados ?? false; ?>
+<?php
+$grupos = $grupos ?? [];
+$jornadas = $jornadas ?? [];
+$usuariosInscritos = $usuariosInscritos ?? [];
+$marcadoresActualizados = $marcadoresActualizados ?? false;
+$usuariosGuardados = $usuariosGuardados ?? false;
+$jornadasGuardadas = $jornadasGuardadas ?? false;
+$bolsaPremio = $bolsaPremio ?? [];
+$esAdmin = !empty($_SESSION['admin']);
+?>
+<div class="contenedor-principal pronosticos-panel">
     <div class="pronosticos-encabezado">
         <h2>Pronósticos</h2>
-        <?php if (!empty($_SESSION['admin'])): ?>
-            <p>Desde aquí podrás gestionar la configuración del sistema.</p>
-        <?php else: ?>
-            <p>Desde aquí podrás registrar tus pronósticos.</p>
+        <?php if ($esAdmin) : ?>
+            <p>Gestiona los grupos del mundial y la configuración de jornadas.</p>
+        <?php else : ?>
+            <p>Consulta las tablas de grupos y registra tus pronósticos de cada partido.</p>
         <?php endif; ?>
-        <?php if ($marcadoresActualizados): ?>
+        <?php if ($marcadoresActualizados) : ?>
             <p class="registro-partidos__estado-guardado">Se actualizaron los marcadores correctamente.</p>
+        <?php endif; ?>
+        <?php if ($jornadasGuardadas) : ?>
+            <p class="registro-partidos__estado-guardado">Jornadas actualizadas correctamente.</p>
         <?php endif; ?>
     </div>
 
-    <?php if (!empty($_SESSION['admin'])): ?>
+    <?php include __DIR__ . '/../componentes/bolsa_premio.php'; ?>
+
+    <?php
+    $modoNav = 'cards';
+    $claseExtra = 'pronosticos-grupos';
+    $tituloSeccion = 'Grupos del Mundial 2026';
+    $introSeccion = 'Elige un grupo para ver la tabla con escudos, goles y puntos de cada selección.';
+    include __DIR__ . '/../componentes/seccion_grupos.php';
+    ?>
+
+    <?php if ($esAdmin) : ?>
+        <?php include __DIR__ . '/../componentes/gestion_usuarios.php'; ?>
+
         <section class="config-jornadas" aria-labelledby="config-jornadas-titulo">
             <div class="config-jornadas__cabecera">
                 <h3 id="config-jornadas-titulo" class="config-jornadas__titulo">Liberación por jornada</h3>
@@ -21,10 +45,11 @@
                 </p>
             </div>
 
-            <?php if (empty($jornadas)): ?>
+            <?php if (empty($jornadas)) : ?>
                 <p class="config-jornadas__vacio">No hay jornadas cargadas en la base de datos.</p>
-            <?php else: ?>
+            <?php else : ?>
                 <form method="POST" class="config-jornadas__formulario">
+                    <input type="hidden" name="form_accion" value="jornadas">
                     <div class="config-jornadas__tabla-wrap">
                         <table class="config-jornadas__tabla">
                             <thead>
@@ -38,7 +63,7 @@
                             <tbody>
                                 <?php
                                 $i = 0;
-                                foreach ($jornadas as $fila):
+                                foreach ($jornadas as $fila) :
                                     $i++;
                                     $numJornada = $fila->jornada ?? '';
                                     $liberada = (int) ($fila->libera ?? 0) === 1;
@@ -72,7 +97,7 @@
                         </table>
                     </div>
 
-                    <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 1rem;">
+                    <div class="config-jornadas__acciones">
                         <button
                             type="button"
                             class="btn btn--secundario btn-marcar-resultados"

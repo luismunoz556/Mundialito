@@ -13,6 +13,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 include_once __DIR__ . '/database.php';
 include_once __DIR__ . '/funciones.php';
+include_once __DIR__ . '/escudos_mundial.php';
+include_once __DIR__ . '/ranking_helpers.php';
 
-// Inicializar la conexión de BD en el ORM (ActiveRecord)
 ActiveRecord::setDB($db);

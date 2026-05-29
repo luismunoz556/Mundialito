@@ -13,7 +13,6 @@ class Matches extends ActiveRecord {
     public $jornada;
     public $hra_partido;
     public $libera;
-    /** Cantidad de partidos por jornada (solo en consultas agrupadas) */
     public $partidos;
 
     public function __construct($args = [])
@@ -42,7 +41,6 @@ class Matches extends ActiveRecord {
         return self::consultarSQL($query);
     }
 
-    /** Partidos con pronósticos liberados, ordenados por jornada y horario. */
     public static function partidosLiberados(): array
     {
         $query = "SELECT * FROM matches WHERE COALESCE(libera, 0) = 1

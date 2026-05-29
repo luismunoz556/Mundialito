@@ -27,18 +27,24 @@ $esAdmin = !empty($_SESSION['admin']);
     <body>
         <div class="dashboard-layout">
             <aside class="dashboard-sidebar">
-                <h2>Mundialito</h2>
-                <p class="dashboard-sidebar__user">
-                    Hola, <?php echo s($_SESSION['nombre'] ?? 'Usuario'); ?>
-                </p>
-                <nav class="dashboard-sidebar__nav">
-                    <?php if ($esAdmin): ?>
-                        <a href="<?php echo s($baseUrl); ?>/pronosticos">Configuración</a>
-                    <?php endif; ?>
-                    <a href="<?php echo s($baseUrl); ?>/registro_pronosticos">Registro de pronósticos</a>
-                    <a href="<?php echo s($baseUrl); ?>/tabla_puntos">Tabla General de puntos</a>
-                    <a href="<?php echo s($baseUrl); ?>/logout">Cerrar sesión</a>
-                </nav>
+                <div class="dashboard-sidebar__top">
+                    <h2>Mundialito</h2>
+                    <p class="dashboard-sidebar__user">
+                        Hola, <?php echo s($_SESSION['nombre'] ?? 'Usuario'); ?>
+                    </p>
+                </div>
+                <div class="dashboard-sidebar__nav-scroll">
+                    <nav class="dashboard-sidebar__nav" aria-label="Menú principal">
+                        <a href="<?php echo s($baseUrl); ?>/pronosticos#grupos">Grupos</a>
+                        <?php if ($esAdmin): ?>
+                            <a href="<?php echo s($baseUrl); ?>/pronosticos#gestion-usuarios">Usuarios</a>
+                            <a href="<?php echo s($baseUrl); ?>/pronosticos">Configuración</a>
+                        <?php endif; ?>
+                        <a href="<?php echo s($baseUrl); ?>/registro_pronosticos">Pronósticos</a>
+                        <a href="<?php echo s($baseUrl); ?>/tabla_puntos">Tabla puntos</a>
+                        <a href="<?php echo s($baseUrl); ?>/logout">Salir</a>
+                    </nav>
+                </div>
             </aside>
             <main class="dashboard-main">
                 <?php echo $contenido; ?>

@@ -21,9 +21,14 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
         <p>Indica el marcador que pronosticas para cada partido disponible.</p>
     </div>
 
-    <?php if (empty($partidos)): ?>
+    <?php if (empty($partidos) || $usuario->pago == 0): ?>
         <p class="registro-partidos__vacio">
             No hay partidos liberados aún. Cuando un administrador libere jornadas, aparecerán aquí.
+            <?php if ($usuario->pago == 0): ?>
+                <p class="registro-partidos__vacio">
+                    No has realizado el pago de inscripción.
+                </p>
+            <?php endif; ?>
         </p>
     <?php else: ?>
         <div class="registro-partidos">

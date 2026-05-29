@@ -1,57 +1,7 @@
 <?php
 $baseUrl = $baseUrl ?? '';
-// Escudos de selecciones Mundial 2026 (archivo .webp en build/img)
-$escudos = [
-    ['file' => 'argentina-national-team-footballlogos-org', 'nombre' => 'Argentina'],
-    ['file' => 'brazil-national-team-footballlogos-org', 'nombre' => 'Brasil'],
-    ['file' => 'usa-national-team-footballlogos-org', 'nombre' => 'Estados Unidos'],
-    ['file' => 'mexico-national-team-footballlogos-org', 'nombre' => 'México'],
-    ['file' => 'canada-national-team-footballlogos-org', 'nombre' => 'Canadá'],
-    ['file' => 'france-national-team-footballlogos-org', 'nombre' => 'Francia'],
-    ['file' => 'england-national-team-footballlogos-org', 'nombre' => 'Inglaterra'],
-    ['file' => 'spain-national-team-footballlogos-org', 'nombre' => 'España'],
-    ['file' => 'germany-national-team-footballlogos-org', 'nombre' => 'Alemania'],
-    ['file' => 'belgium-national-team-footballlogos-org', 'nombre' => 'Bélgica'],
-    ['file' => 'netherlands-dutch-national-team-footballlogos-org', 'nombre' => 'Países Bajos'],
-    ['file' => 'portugal-national-team-footballlogos-org', 'nombre' => 'Portugal'],
-    ['file' => 'uruguay-national-team-footballlogos-org', 'nombre' => 'Uruguay'],
-    ['file' => 'colombia-national-team-footballlogos-org', 'nombre' => 'Colombia'],
-    ['file' => 'ecuador-national-team-footballlogos-org', 'nombre' => 'Ecuador'],
-    ['file' => 'japan-national-team-footballlogos-org', 'nombre' => 'Japón'],
-    ['file' => 'south-korea-national-team-footballlogos-org', 'nombre' => 'Corea del Sur'],
-    ['file' => 'morocco-national-team-footballlogos-org', 'nombre' => 'Marruecos'],
-    ['file' => 'egypt-national-team-footballlogos-org', 'nombre' => 'Egipto'],
-    ['file' => 'senegal-national-team-footballlogos-org', 'nombre' => 'Senegal'],
-    ['file' => 'croatia-national-team-footballlogos-org', 'nombre' => 'Croacia'],
-    ['file' => 'swiss-national-team-footballlogos-org', 'nombre' => 'Suiza'],
-    ['file' => 'austria-national-team-footballlogos-org', 'nombre' => 'Austria'],
-    ['file' => 'scotland-national-team-footballlogos-org', 'nombre' => 'Escocia'],
-    ['file' => 'norway-national-team-footballlogos-org', 'nombre' => 'Noruega'],
-    ['file' => 'iran-national-team-footballlogos-org', 'nombre' => 'Irán'],
-    ['file' => 'saudi-arabia-national-team-footballlogos-org', 'nombre' => 'Arabia Saudita'],
-    ['file' => 'qatar-national-team-footballlogos-org', 'nombre' => 'Qatar'],
-    ['file' => 'australia-national-team-footylogos', 'nombre' => 'Australia'],
-    ['file' => 'new-zealand-national-team-footballlogos-org', 'nombre' => 'Nueva Zelanda'],
-    ['file' => 'panama-national-team-footballlogos-org', 'nombre' => 'Panamá'],
-    ['file' => 'paraguay-national-team-footballlogos-org', 'nombre' => 'Paraguay'],
-    ['file' => 'cote-d-ivoire-national-team-footballlogos-org', 'nombre' => 'Costa de Marfil'],
-    ['file' => 'ghana-footballlogos-org', 'nombre' => 'Ghana'],
-    ['file' => 'algeria-national-team-footballlogos-org', 'nombre' => 'Argelia'],
-    ['file' => 'tunisia-national-team-footballlogos-org', 'nombre' => 'Túnez'],
-    ['file' => 'jordan-footballlogos-org', 'nombre' => 'Jordania'],
-    ['file' => 'uzbekistan-national-team-footballlogos-org', 'nombre' => 'Uzbekistán'],
-    ['file' => 'cabo-verde-footballlogos-org', 'nombre' => 'Cabo Verde'],
-    ['file' => 'curacao-national-team-footballlogos-org', 'nombre' => 'Curazao'],
-    ['file' => 'haiti-national-team-footylogos', 'nombre' => 'Haití'],
-    ['file' => 'bosnia', 'nombre' => 'Bosnia y Herzegovina'],
-    ['file' => 'chequia', 'nombre' => 'Chequia'],
-    ['file' => 'turquia', 'nombre' => 'Turquía'],
-    ['file' => 'suecia', 'nombre' => 'Suecia'],
-    ['file' => 'irak', 'nombre' => 'Irak'],
-    ['file' => 'congo', 'nombre' => 'Congo'],
-    
-    
-];
+$grupos = $grupos ?? [];
+$escudos = catalogo_escudos_mundial();
 ?>
 <main class="portada-mundialito">
     <header class="portada-header">
@@ -60,7 +10,8 @@ $escudos = [
                 <img src="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/build/img/Mundialito_New.webp" alt="" class="portada-header__logo-img">
                 <span class="portada-header__logo-texto">Mundialito</span>
             </a>
-            <div class = "contenedor_enlaces">    
+            <div class = "contenedor_enlaces">   
+                <a href="#grupos" class="portada-header__btn btn_enlaces">Grupos</a>
                 <a href="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/lista" class="portada-header__btn btn_enlaces">Lista Participantes</a>
                 <a href="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/login" class="portada-header__btn btn_enlaces">Iniciar sesión</a>
             </div>
@@ -100,6 +51,12 @@ $escudos = [
             </div>
         </div>
     </section>
+
+    <?php
+    $modoNav = 'tabs';
+    $claseExtra = 'contenedor-principal';
+    include __DIR__ . '/../componentes/seccion_grupos.php';
+    ?>
 
     <section class="portada-escudos" aria-labelledby="portada-escudos-titulo">
         <h2 id="portada-escudos-titulo" class="portada-escudos__titulo">Selecciones del Mundial 2026</h2>

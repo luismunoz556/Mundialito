@@ -48,9 +48,13 @@ class MatchesPointsUser extends ActiveRecord
         $query = "SELECT SUM(points) PUNTOS FROM " . static::$tabla . " WHERE id_user = {$id_user}";
         $resultado = self::$db->query($query);
         $puntos = $resultado->fetch_assoc();
-     //   debuguear($puntos);
-        return $puntos['PUNTOS'];
-       
+        if ($puntos['PUNTOS'] === null) {
+            return 0;
+        }
+        else
+        {
+            return $puntos['PUNTOS'];
+        }
     }
     public static function borrarPuntos($id_user) {
     
@@ -74,5 +78,71 @@ class MatchesPointsUser extends ActiveRecord
         $ids = implode(',', $matchIds);
         $query = "SELECT * FROM " . static::$tabla . " WHERE id_user = {$userId} AND id_match IN ({$ids})";
         return self::consultarSQL($query);
+    }
+
+    public static function estadisticasPorUsuarios(): array
+    {
+        $query = "SELECT 
+                    mpu.id_user,
+                    SUM(CASE WHEN mpu.points > 0 THEN 1 ELSE 0 END) AS aciertos,
+                    COUNT(*) AS total
+                  FROM " . static::$tabla . " mpu
+                  GROUP BY mpu.id_user";
+
+        $resultado = self::$db->query($query);
+        $mapa = [];
+
+        if ($resultado) {
+            while ($fila = $resultado->fetch_assoc()) {
+                $mapa[(int) $fila['id_user']] = [
+                    'aciertos' => (int) $fila['aciertos'],
+                    'total' => (int) $fila['total'],
+                ];
+            }
+            $resultado->free();
+        }
+
+        return $mapa;
+    }
+
+    public static function ultimosAciertosPorUsuarios(): array
+    {
+        $query = "SELECT 
+                    mpu.id_user,
+                    mpu.points AS puntos,
+                    m.mar_Lo AS mar_l,
+                    m.mar_V AS mar_v,
+                    m.hra_partido AS fecha,
+                    el.nombre AS nombre_local,
+                    ev.nombre AS nombre_visitante
+                  FROM " . static::$tabla . " mpu
+                  INNER JOIN matches m ON m.id = mpu.id_match
+                  INNER JOIN equipos el ON el.id = m.id_eqL
+                  INNER JOIN equipos ev ON ev.id = m.id_eqV
+                  WHERE mpu.points > 0
+                  ORDER BY m.hra_partido DESC, mpu.id DESC";
+
+        $resultado = self::$db->query($query);
+        $mapa = [];
+
+        if ($resultado) {
+            while ($fila = $resultado->fetch_assoc()) {
+                $idUser = (int) $fila['id_user'];
+                if (isset($mapa[$idUser])) {
+                    continue;
+                }
+                $mapa[$idUser] = [
+                    'local' => $fila['nombre_local'],
+                    'visitante' => $fila['nombre_visitante'],
+                    'mar_l' => (int) $fila['mar_l'],
+                    'mar_v' => (int) $fila['mar_v'],
+                    'puntos' => (int) $fila['puntos'],
+                    'fecha' => $fila['fecha'],
+                ];
+            }
+            $resultado->free();
+        }
+
+        return $mapa;
     }
 }

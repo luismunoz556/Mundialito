@@ -14,6 +14,9 @@ const paths = {
     js: 'src/js/**/*.js'
 }
 
+const imageGlob = './src/img/**/*.{png,jpg,jpeg,webp,avif,svg,PNG,JPEG,JPG}'
+const videoGlob = './src/img/**/*.{mp4,webm}'
+
 export function css( done ) {
     src(paths.scss, {sourcemaps: true})
         .pipe( sass({
@@ -30,47 +33,66 @@ export function js( done ) {
     done()
 }
 
-export async function imagenes(done) {
-    const srcDir = './src/img';
-    const buildDir = './public/build/img';
-    const images =  await glob('./src/img/**/*')
-
-    images.forEach(file => {
-        const relativePath = path.relative(srcDir, path.dirname(file));
-        const outputSubDir = path.join(buildDir, relativePath);
-        procesarImagenes(file, outputSubDir);
-    });
+export function videos(done) {
+    src(videoGlob)
+        .pipe(dest('./public/build/img'));
     done();
 }
 
-function procesarImagenes(file, outputSubDir) {
+export async function imagenes() {
+    const srcDir = './src/img';
+    const buildDir = './public/build/img';
+    const images = await glob(imageGlob)
+
+    await Promise.all(images.map(file => {
+        const relativePath = path.relative(srcDir, path.dirname(file));
+        const outputSubDir = path.join(buildDir, relativePath);
+        return procesarImagenes(file, outputSubDir);
+    }));
+}
+
+async function procesarImagenes(file, outputSubDir) {
     if (!fs.existsSync(outputSubDir)) {
         fs.mkdirSync(outputSubDir, { recursive: true })
     }
     const baseName = path.basename(file, path.extname(file))
-    const extName = path.extname(file)
+    const extName = path.extname(file).toLowerCase()
 
-    if (extName.toLowerCase() === '.svg') {
-        // If it's an SVG file, move it to the output directory
+    if (extName === '.svg') {
         const outputFile = path.join(outputSubDir, `${baseName}${extName}`);
-    fs.copyFileSync(file, outputFile);
-    } else {
-        // For other image formats, process them with sharp
-        const outputFile = path.join(outputSubDir, `${baseName}${extName}`);
-        const outputFileWebp = path.join(outputSubDir, `${baseName}.webp`);
-        const outputFileAvif = path.join(outputSubDir, `${baseName}.avif`);
-        const options = { quality: 80 };
+        fs.copyFileSync(file, outputFile);
+        return;
+    }
 
-        sharp(file).jpeg(options).toFile(outputFile);
-        sharp(file).webp(options).toFile(outputFileWebp);
-        sharp(file).avif().toFile(outputFileAvif);
+    const outputFile = path.join(outputSubDir, `${baseName}${extName}`);
+    const outputFileWebp = path.join(outputSubDir, `${baseName}.webp`);
+    const outputFileAvif = path.join(outputSubDir, `${baseName}.avif`);
+    const options = { quality: 80 };
+    const image = sharp(file);
+
+    if (extName === '.png') {
+        await image.clone().png(options).toFile(outputFile);
+    } else if (extName === '.jpg' || extName === '.jpeg') {
+        await image.clone().jpeg(options).toFile(outputFile);
+    } else if (extName === '.webp') {
+        await image.clone().webp(options).toFile(outputFile);
+    } else if (extName === '.avif') {
+        fs.copyFileSync(file, outputFile);
+    }
+
+    if (extName !== '.webp') {
+        await sharp(file).webp(options).toFile(outputFileWebp);
+    }
+    if (extName !== '.avif') {
+        await sharp(file).avif().toFile(outputFileAvif);
     }
 }
 
 export function dev() {
     watch( paths.scss, css );
     watch( paths.js, js );
-    watch('src/img/**/*.{png,jpg}', imagenes)
+    watch(imageGlob, imagenes);
+    watch(videoGlob, videos);
 }
 
-export default series( js, css, imagenes, dev )
+export default series( js, css, imagenes, videos, dev )

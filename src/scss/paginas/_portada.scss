@@ -57,13 +57,33 @@
 .contenedor_enlaces {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 1.75rem;
 }
 
-@media (max-width: v.$tablet) {
-  .contenedor_enlaces {
-    flex-direction: row;
-    gap: 1rem;
+// ----- Video FIFA (portada y registro) -----
+.mundial-video {
+  position: relative;
+  overflow: hidden;
+  background: v.$negro;
+
+  &__player {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      160deg,
+      rgba(v.$negro, 0.55) 0%,
+      rgba(v.$fondoBody, 0.45) 45%,
+      rgba(v.$negro, 0.72) 100%
+    );
   }
 }
 
@@ -257,6 +277,387 @@
   font-size: 1.45rem;
   line-height: 1.6;
   color: v.$blancoSuave;
+}
+
+// ----- Grupos del mundial -----
+.portada-grupos {
+  padding: 5rem 2rem;
+  scroll-margin-top: 7rem;
+}
+
+.portada-grupos__titulo {
+  font-size: 2.4rem;
+  font-weight: v.$bold;
+  color: v.$blanco;
+  margin: 0 0 0.75rem;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
+.portada-grupos__intro {
+  font-size: 1.45rem;
+  color: v.$blancoSuave;
+  text-align: center;
+  max-width: 52rem;
+  margin: 0 auto 2.5rem;
+  line-height: 1.6;
+}
+
+.portada-grupos__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-bottom: 2rem;
+}
+
+.portada-grupos__nav-btn {
+  min-width: 3.2rem;
+  height: 3.2rem;
+  padding: 0 0.85rem;
+  border: 1px solid rgba(v.$blanco, 0.18);
+  border-radius: 0.65rem;
+  background: rgba(v.$blanco, 0.06);
+  color: v.$blancoSuave;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: v.$bold;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(v.$azul, 0.45);
+    color: v.$blanco;
+    background: rgba(v.$azul, 0.12);
+  }
+
+  &--activo {
+    color: v.$blanco;
+    border-color: rgba(v.$azul, 0.65);
+    background: linear-gradient(135deg, rgba(v.$azul, 0.35) 0%, rgba(v.$azul, 0.15) 100%);
+    box-shadow: 0 4px 18px rgba(32, 189, 169, 0.28);
+  }
+}
+
+.portada-grupos__paneles {
+  position: relative;
+}
+
+.portada-grupos__panel {
+  animation: portada-grupos-fade 0.35s ease;
+}
+
+@keyframes portada-grupos-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.portada-grupos__cabecera {
+  margin-bottom: 2rem;
+}
+
+.portada-grupos__hero {
+  position: relative;
+  min-height: 24rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid rgba(v.$blanco, 0.12);
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(v.$blanco, 0.08);
+}
+
+.portada-grupos__hero-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.portada-grupos__hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform: scale(1.06);
+  animation: portada-grupos-hero-zoom 14s ease-in-out infinite alternate;
+}
+
+@keyframes portada-grupos-hero-zoom {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.portada-grupos__hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(105deg, rgba(v.$fondoBody, 0.92) 0%, rgba(v.$fondoBody, 0.55) 38%, rgba(v.$fondoBody, 0.15) 62%, transparent 78%),
+    linear-gradient(to top, rgba(v.$negro, 0.75) 0%, transparent 55%);
+}
+
+.portada-grupos__hero-brillo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 80% at 88% 75%, rgba(v.$azul, 0.35) 0%, transparent 65%);
+  mix-blend-mode: screen;
+}
+
+.portada-grupos__hero-contenido {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 24rem;
+  padding: 2.5rem 2.5rem 2.75rem;
+  max-width: 70%;
+}
+
+.portada-grupos__hero-badge {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 1rem;
+  padding: 0.45rem 1.15rem;
+  font-size: 1.15rem;
+  font-weight: v.$bold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: v.$blanco;
+  background: linear-gradient(135deg, rgba(v.$azul, 0.95) 0%, rgba(v.$azul, 0.65) 100%);
+  border-radius: 999px;
+  border: 1px solid rgba(v.$blanco, 0.25);
+  box-shadow: 0 4px 20px rgba(32, 189, 169, 0.45);
+}
+
+.portada-grupos__nombre {
+  font-size: clamp(2.6rem, 5vw, 4rem);
+  font-weight: v.$bold;
+  color: v.$blanco;
+  margin: 0 0 0.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+
+.portada-grupos__letra {
+  margin: 0;
+  font-size: 1.5rem;
+  color: v.$blancoSuave;
+  font-weight: v.$regular;
+  letter-spacing: 0.02em;
+}
+
+.portada-grupos__hero-deco {
+  position: absolute;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 4;
+  width: 11rem;
+  height: 11rem;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid rgba(v.$azul, 0.55);
+  box-shadow:
+    0 0 0 6px rgba(v.$azul, 0.12),
+    0 12px 40px rgba(0, 0, 0, 0.45);
+  background: rgba(v.$negro, 0.35);
+  animation: portada-grupos-deco-float 5s ease-in-out infinite;
+}
+
+.portada-grupos__hero-deco-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@keyframes portada-grupos-deco-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada-grupos__hero-img,
+  .portada-grupos__hero-deco {
+    animation: none;
+  }
+}
+
+.portada-grupos__tabla-wrap {
+  overflow-x: auto;
+  border-radius: 1rem;
+  border: 1px solid rgba(v.$blanco, 0.1);
+  background: rgba(v.$blanco, 0.04);
+}
+
+.portada-grupos__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.4rem;
+  min-width: 32rem;
+}
+
+.portada-grupos__th {
+  padding: 1rem 1.2rem;
+  text-align: center;
+  font-weight: v.$bold;
+  color: v.$blancoSuave;
+  border-bottom: 1px solid rgba(v.$blanco, 0.12);
+  background: rgba(v.$negro, 0.22);
+
+  &--equipo {
+    text-align: left;
+  }
+
+  &--pos {
+    width: 3.5rem;
+  }
+
+  &--pts {
+    width: 5rem;
+  }
+}
+
+.portada-grupos__fila {
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: rgba(v.$blanco, 0.04);
+  }
+}
+
+.portada-grupos__td {
+  padding: 0.95rem 1.2rem;
+  text-align: center;
+  color: v.$blancoSuave;
+  border-bottom: 1px solid rgba(v.$blanco, 0.06);
+
+  &--equipo {
+    text-align: left;
+  }
+
+  &--pos {
+    font-weight: v.$bold;
+    color: v.$azul;
+  }
+
+  &--pts {
+    font-weight: v.$bold;
+    color: v.$blanco;
+  }
+}
+
+.portada-grupos__equipo {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.portada-grupos__escudo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 5.6rem;
+  height: 5.6rem;
+  padding: 0.55rem;
+  border-radius: 0.85rem;
+  background: rgba(v.$blanco, 0.08);
+  border: 1px solid rgba(v.$blanco, 0.14);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(v.$blanco, 0.08);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.portada-grupos__fila:hover .portada-grupos__escudo-wrap {
+  transform: scale(1.06);
+  border-color: rgba(v.$azul, 0.4);
+  box-shadow: 0 6px 22px rgba(32, 189, 169, 0.2);
+}
+
+.portada-grupos__escudo {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+}
+
+.portada-grupos__equipo-nombre {
+  font-size: 1.45rem;
+  font-weight: v.$regular;
+  color: v.$blanco;
+}
+
+.portada-grupos__vacio {
+  text-align: center;
+  font-size: 1.45rem;
+  color: v.$grisClaro;
+  margin: 1.5rem 0 0;
+  padding: 2rem;
+  border-radius: 0.85rem;
+  border: 1px dashed rgba(v.$blanco, 0.15);
+  background: rgba(v.$blanco, 0.03);
+
+  &--general {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: v.$tablet) {
+  .portada-grupos__hero {
+    min-height: 20rem;
+  }
+
+  .portada-grupos__hero-contenido {
+    min-height: 20rem;
+    max-width: 100%;
+    padding: 2rem 1.5rem 6.5rem;
+  }
+
+  .portada-grupos__hero-deco {
+    width: 7.5rem;
+    height: 7.5rem;
+    right: 1.25rem;
+    bottom: 1.25rem;
+  }
+
+  .portada-grupos__nombre {
+    font-size: 2.4rem;
+  }
+
+  .portada-grupos__escudo-wrap {
+    width: 4.8rem;
+    height: 4.8rem;
+  }
+
+  .portada-grupos__escudo {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+
+  .portada-grupos__nav-btn {
+    min-width: 2.8rem;
+    height: 2.8rem;
+    font-size: 1.2rem;
+  }
 }
 
 // ----- Escudos selecciones Mundial 2026 -----
@@ -548,11 +949,15 @@
   margin: 0;
 }
 
-// ----- Lista de participantes -----
+// ----- Lista de participantes / ranking fantasy -----
 .lista-participantes {
   padding: 6rem 2rem 5rem;
   max-width: 56rem;
   margin: 0 auto;
+
+  &--fantasy {
+    max-width: 100rem;
+  }
 }
 
 .lista-participantes__titulo {
@@ -676,5 +1081,296 @@
       font-weight: 900;
       letter-spacing: 0.02em;
     }
+  }
+}
+
+// ----- Ranking fantasy (podio + tabla) -----
+.ranking-fantasy {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.ranking-podio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  align-items: end;
+}
+
+.ranking-podio__card {
+  position: relative;
+  padding: 1.75rem 1.25rem 1.5rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(v.$blanco, 0.12);
+  background: rgba(v.$blanco, 0.06);
+  text-align: center;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+
+  &--oro {
+    order: 2;
+    min-height: 16rem;
+    border-color: rgba(250, 204, 21, 0.45);
+    background: linear-gradient(160deg, rgba(250, 204, 21, 0.18) 0%, rgba(v.$blanco, 0.06) 55%);
+    box-shadow: 0 16px 40px rgba(250, 204, 21, 0.15);
+  }
+
+  &--plata {
+    order: 1;
+    min-height: 13.5rem;
+    border-color: rgba(203, 213, 225, 0.35);
+  }
+
+  &--bronce {
+    order: 3;
+    min-height: 12rem;
+    border-color: rgba(217, 119, 6, 0.35);
+    background: linear-gradient(160deg, rgba(217, 119, 6, 0.12) 0%, rgba(v.$blanco, 0.05) 60%);
+  }
+}
+
+.ranking-podio__medalla {
+  font-size: 2.8rem;
+  line-height: 1;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.ranking-podio__nombre {
+  margin: 0 0 0.35rem;
+  font-size: 1.55rem;
+  font-weight: v.$bold;
+  color: v.$blanco;
+}
+
+.ranking-podio__puntos {
+  margin: 0 0 0.5rem;
+  font-size: 2.4rem;
+  font-weight: v.$bold;
+  color: v.$azul;
+  line-height: 1.1;
+
+  span {
+    font-size: 1.1rem;
+    color: v.$blancoSuave;
+    font-weight: v.$regular;
+  }
+}
+
+.ranking-podio__meta {
+  margin: 0;
+  font-size: 1.15rem;
+  color: v.$blancoSuave;
+}
+
+.ranking-podio__actividad {
+  margin: 0.75rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: rgba(v.$blanco, 0.72);
+}
+
+.ranking-podio__lider,
+.ranking-podio__diff {
+  display: inline-block;
+  margin-top: 0.65rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: v.$bold;
+}
+
+.ranking-podio__lider {
+  background: rgba(v.$azul, 0.25);
+  color: v.$azul;
+}
+
+.ranking-podio__diff {
+  background: rgba(v.$blanco, 0.08);
+  color: v.$grisClaro;
+}
+
+.ranking-tabla__wrap {
+  overflow-x: auto;
+  border-radius: 1rem;
+  border: 1px solid rgba(v.$blanco, 0.1);
+  background: rgba(v.$blanco, 0.04);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.ranking-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.35rem;
+  min-width: 52rem;
+}
+
+.ranking-tabla__th {
+  padding: 1rem 1.1rem;
+  text-align: left;
+  font-weight: v.$bold;
+  color: v.$blancoSuave;
+  border-bottom: 1px solid rgba(v.$blanco, 0.12);
+  background: rgba(v.$negro, 0.25);
+  white-space: nowrap;
+
+  &--pos {
+    width: 3.5rem;
+    text-align: center;
+  }
+
+  &--num {
+    text-align: center;
+    width: 5.5rem;
+  }
+
+  &--efect {
+    min-width: 11rem;
+  }
+
+  &--mov {
+    min-width: 12rem;
+  }
+}
+
+.ranking-tabla__fila {
+  transition: background 0.15s;
+
+  &:hover {
+    background: rgba(v.$blanco, 0.04);
+  }
+
+  &--top {
+    background: rgba(v.$azul, 0.04);
+  }
+}
+
+.ranking-tabla__td {
+  padding: 1rem 1.1rem;
+  color: v.$blancoSuave;
+  border-bottom: 1px solid rgba(v.$blanco, 0.06);
+  vertical-align: middle;
+
+  &--pos {
+    text-align: center;
+    font-weight: v.$bold;
+    color: v.$azul;
+    font-size: 1.45rem;
+  }
+
+  &--usuario {
+    min-width: 14rem;
+  }
+
+  &--num {
+    text-align: center;
+    font-weight: v.$bold;
+    color: v.$blanco;
+  }
+
+  &--pts {
+    color: v.$azul;
+    font-size: 1.5rem;
+  }
+
+  &--efect {
+    min-width: 10rem;
+  }
+
+  &--mov {
+    white-space: nowrap;
+  }
+}
+
+.ranking-tabla__nombre {
+  display: block;
+  font-weight: v.$bold;
+  color: v.$blanco;
+  font-size: 1.4rem;
+}
+
+.ranking-tabla__actividad {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  color: rgba(v.$blanco, 0.62);
+  max-width: 28rem;
+}
+
+.ranking-tabla__diff-lider {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  color: v.$grisClaro;
+
+  &--lider {
+    color: v.$azul;
+    font-weight: v.$bold;
+  }
+}
+
+.ranking-tabla__pct {
+  display: block;
+  font-weight: v.$bold;
+  color: v.$blanco;
+  margin-bottom: 0.35rem;
+}
+
+.ranking-progreso {
+  display: block;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: rgba(v.$blanco, 0.1);
+  overflow: hidden;
+}
+
+.ranking-progreso__barra {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, darken(v.$azul, 8%) 0%, v.$azul 100%);
+  transition: width 0.4s ease;
+}
+
+.ranking-tabla__mov {
+  display: inline-block;
+  font-weight: v.$bold;
+  font-size: 1.2rem;
+
+  &--subio {
+    color: #4ade80;
+  }
+
+  &--bajo {
+    color: #f87171;
+  }
+
+  &--igual {
+    color: #facc15;
+  }
+}
+
+.ranking-tabla__vacio {
+  text-align: center;
+  color: v.$grisClaro;
+  font-size: 1.45rem;
+  padding: 2rem;
+}
+
+@media (max-width: v.$tablet) {
+  .ranking-podio {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .ranking-podio__card {
+    order: unset !important;
+    min-height: 0 !important;
   }
 }

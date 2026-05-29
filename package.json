@@ -7,7 +7,7 @@
   "type": "module",
   "main": "gulpfile.js",
   "scripts": {
-    "build": "gulp js css imagenes",
+    "build": "gulp js css imagenes videos",
     "dev": "gulp"
   },
   "devDependencies": {

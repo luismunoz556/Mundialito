@@ -1,0 +1,303 @@
+@use '../base/variables' as v;
+
+// ============================================
+// Responsive global — mobile first overrides
+// ============================================
+
+@mixin nav-scroll-horizontal {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(v.$azul, 0.5);
+    border-radius: 999px;
+  }
+}
+
+// ----- Contenedores -----
+@media (max-width: v.$tablet) {
+  .contenedor-principal {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  body > *:not(header):not(footer):not(script):not(.contenedor-menu):not(.contenedor):not(.contenedor-principal):not(.contenedor-app):not(.dashboard-fullscreen) {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+@media (max-width: v.$telefono) {
+  html {
+    font-size: 58%;
+  }
+}
+
+// ----- Portada: header con menú deslizable -----
+@media (max-width: v.$tablet) {
+  .portada-header {
+    padding: 0.75rem 0;
+  }
+
+  .portada-header__contenedor {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .portada-header__logo-img {
+    height: 2.2rem;
+  }
+
+  .portada-header__logo-texto {
+    font-size: 1.45rem;
+  }
+
+  .contenedor_enlaces {
+    flex: 1 1 100%;
+    order: 3;
+    @include nav-scroll-horizontal;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.65rem;
+    padding-bottom: 0.45rem;
+    margin: 0 -0.25rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
+  .portada-header .btn_enlaces {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 1.2rem;
+    scroll-snap-align: start;
+  }
+
+  .portada-hero {
+    min-height: 58vh;
+    padding-top: 7rem;
+  }
+
+  .portada-hero__titulo {
+    font-size: clamp(2.4rem, 8vw, 3.2rem);
+  }
+
+  .portada-hero__subtitulo {
+    font-size: 1.35rem;
+  }
+
+  .portada-reglas,
+  .portada-grupos,
+  .portada-escudos,
+  .portada-info,
+  .portada-galeria {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .lista-participantes {
+    padding: 5rem 1rem 3rem;
+  }
+
+  .lista-participantes__titulo {
+    font-size: 1.85rem;
+  }
+
+  .config-jornadas__acciones,
+  .gestion-usuarios__acciones {
+    flex-direction: column;
+    align-items: stretch;
+
+    .btn {
+      width: 100%;
+    }
+  }
+}
+
+// ----- Auth: header y registro -----
+@media (max-width: v.$tablet) {
+  .auth-header {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .auth-header__enlace {
+    flex: 1 1 100%;
+    @include nav-scroll-horizontal;
+    white-space: nowrap;
+    font-size: 1.15rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .auth-main {
+    margin-top: 5rem;
+    padding: 1.25rem 1rem;
+  }
+
+  .auth-tarjeta {
+    padding: 1.75rem 1.25rem;
+  }
+}
+
+// ----- Panel interno: sidebar → menú horizontal deslizable -----
+.dashboard-sidebar__nav-scroll {
+  overflow: visible;
+}
+
+@media (max-width: v.$tablet) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+
+  .dashboard-sidebar {
+    width: 100%;
+    flex-shrink: 0;
+    padding: 0.85rem 1rem 0.65rem;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    border-bottom: 1px solid rgba(v.$blanco, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .dashboard-sidebar__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .dashboard-sidebar h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    white-space: nowrap;
+  }
+
+  .dashboard-sidebar__user {
+    margin: 0;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    opacity: 0.85;
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dashboard-sidebar__nav-scroll {
+    @include nav-scroll-horizontal;
+    margin: 0 -1rem;
+    padding: 0 1rem 0.35rem;
+  }
+
+  .dashboard-sidebar__nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    width: max-content;
+    min-width: min(100%, max-content);
+  }
+
+  .dashboard-sidebar__nav a {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+    padding: 0.55rem 0.85rem;
+    font-size: 1.15rem;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  .dashboard-main {
+    padding: 1rem;
+    min-width: 0;
+  }
+
+  .pronosticos-panel {
+    padding: 0;
+  }
+
+  .pronosticos-encabezado {
+    margin-top: 0.5rem;
+    margin-bottom: 1.25rem;
+
+    h2 {
+      font-size: 1.85rem;
+    }
+
+    p {
+      font-size: 1.25rem;
+    }
+  }
+
+  .bolsa-premio {
+    padding: 1.35rem 1.1rem 1.1rem;
+    margin-bottom: 2rem;
+  }
+
+  .bolsa-premio__contenido {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .bolsa-premio__subtitulo {
+    max-width: none;
+  }
+
+  .bolsa-premio__monto-wrap {
+    justify-content: center;
+  }
+
+  .bolsa-premio__stats {
+    justify-content: center;
+  }
+
+  .bolsa-premio__podio {
+    grid-template-columns: 1fr;
+  }
+
+  .config-jornadas,
+  .gestion-usuarios {
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .ranking-podio {
+    grid-template-columns: 1fr;
+  }
+
+  .ranking-tabla {
+    font-size: 1.2rem;
+    min-width: 36rem;
+  }
+
+  .ranking-tabla__actividad {
+    max-width: 14rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: v.$telefono) {
+  .dashboard-sidebar__nav a {
+    font-size: 1.05rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .portada-header .btn_enlaces {
+    font-size: 1.1rem;
+  }
+
+  .ranking-podio__puntos {
+    font-size: 2rem;
+  }
+}

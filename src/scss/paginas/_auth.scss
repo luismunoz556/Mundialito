@@ -70,6 +70,80 @@
   justify-content: center;
   padding: 3rem 2rem;
   margin-top: 5.8rem; // compensar el header fixed
+
+  &--registro {
+    align-items: stretch;
+    padding: 2rem;
+    max-width: 110rem;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+  }
+}
+
+.auth-registro-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2rem;
+  width: 100%;
+  align-items: stretch;
+}
+
+.auth-registro-layout__video {
+  position: relative;
+  min-height: 32rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid rgba(v.$blanco, 0.1);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+}
+
+.auth-registro-layout__player {
+  position: absolute;
+  inset: 0;
+  min-height: 100%;
+}
+
+.auth-registro-layout__video-texto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 2rem 2rem 2.25rem;
+  pointer-events: none;
+}
+
+.auth-registro-layout__etiqueta {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  font-weight: v.$bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: v.$azul;
+}
+
+.auth-registro-layout__frase {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: v.$bold;
+  line-height: 1.2;
+  color: v.$blanco;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: v.$tablet) {
+  .auth-registro-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-registro-layout__video {
+    min-height: 18rem;
+  }
+
+  .auth-registro-layout__frase {
+    font-size: 1.55rem;
+  }
 }
 
 .auth-tarjeta {

@@ -10,23 +10,29 @@ class LoginController {
     public static function login(Router $router) {
         
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
-            /** @var Usuario|null $usuario */
-            $usuario = Usuario::where('email', $_POST['email']);
-            if($usuario) {
-                if(password_verify($_POST['password'], $usuario->password)) {
-                    session_start();
+            $email = trim((string) ($_POST['email'] ?? ''));
+            $password = (string) ($_POST['password'] ?? '');
+
+            if (!Usuario::validarEmail($email)) {
+            } else {
+                $usuario = Usuario::where('email', $email);
+
+                if (!$usuario) {
+                    Usuario::setAlerta('error', 'Email o contraseña incorrectos');
+                } elseif ((int) $usuario->admin === 0 && !Usuario::validarAprobado($usuario->aprobado)) {
+                } elseif (password_verify($password, $usuario->password)) {
                     $_SESSION['id'] = $usuario->id;
                     $_SESSION['nombre'] = $usuario->nombre;
                     $_SESSION['email'] = $usuario->email;
                     $_SESSION['admin'] = $usuario->admin;
                     $_SESSION['aprobado'] = $usuario->aprobado;
                     $_SESSION['puntos'] = $usuario->puntos;
+                    $_SESSION['pago'] = $usuario->pago;
                     header('Location: /pronosticos');
+                    return;
                 } else {
                     Usuario::setAlerta('error', 'Email o contraseña incorrectos');
                 }
-            } else {
-                Usuario::setAlerta('error', 'Email o contraseña incorrectos');  
             }
         }
         $alertas = Usuario::getAlertas();
@@ -36,24 +42,32 @@ class LoginController {
 
 
     public static function registro(Router $router) {
-        /** @var Usuario $usuario */
         $usuario = new Usuario();
-        if($_SERVER['REQUEST_METHOD'] === 'POST') {            
+        if($_SERVER['REQUEST_METHOD'] === 'POST') {   
+            $email = trim((string) ($_POST['email'] ?? ''));
+            $password = (string) ($_POST['password'] ?? '');
+            if (!Usuario::validarEmail($email)) {
+            }
+            else{    
             //debuguear($_POST);
             $usuario->sincronizar($_POST);
             $usuario-> puntos = 0;
             $usuario-> admin = 0;
-            $usuario-> aprobado = 0;
+            $usuario->aprobado = 0;
+            $usuario->pago = 0;
             $password = password_hash($usuario->password, PASSWORD_BCRYPT);
             $usuario->password = $password;
             $alertas = $usuario->validar();
            // debuguear($alertas);
             if(empty($alertas)) {
                 $usuario->guardar();
-                Usuario::setAlerta('success', 'Usuario creado correctamente');
+                Usuario::setAlerta('success', 'Usuario creado correctamente a la espera de aprobación');
                 header('Location: /registro?exito=1');
             }
+        
         }
+    }
+
         $alertas = $usuario->getAlertas();
         $router->render('Login/registro', 
         ['usuario' => $usuario, 'alertas' => $alertas]);
@@ -64,7 +78,6 @@ class LoginController {
     }
 
     public static function logout(Router $router) {
-        session_start();
         $_SESSION = [];
         header('Location: /login');
     }
@@ -77,7 +90,6 @@ class LoginController {
             if ($email === '') {
                 Usuario::setAlerta('error', 'El email es obligatorio');
             } else {
-                /** @var Usuario|null $usuario */
                 $usuario = Usuario::where('email', $email);
                 if (!$usuario) {
                     Usuario::setAlerta('error', 'El email no está registrado');
