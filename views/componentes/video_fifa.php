@@ -1,8 +1,9 @@
 <?php
 $baseUrl = $baseUrl ?? '';
+$assetUrl = $assetUrl ?? app_asset_url();
 $claseExtra = $claseExtra ?? '';
-$poster = $poster ?? ($baseUrl . '/build/img/mun01.webp');
-$videoSrc = $baseUrl . '/build/img/videoFifa.mp4';
+$poster = $poster ?? ($assetUrl . '/build/img/mun01.webp');
+$videoSrc = $assetUrl . '/build/img/videoFifa.mp4';
 $clase = trim('mundial-video ' . $claseExtra);
 ?>
 <div class="<?php echo s($clase); ?>" data-mundial-video>

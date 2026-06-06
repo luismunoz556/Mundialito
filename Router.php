@@ -19,12 +19,9 @@ class Router {
     }
 
     public function render($view, $datos = [], $layout = 'layaout_publica'){
-        $script = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
-        $baseUrl = str_replace('\\', '/', dirname($script));
-        if ($baseUrl === '/' || $baseUrl === '.') {
-            $baseUrl = '';
-        }
-        $datos['baseUrl'] = rtrim($baseUrl, '/');
+     
+        $datos['baseUrl'] = app_base_url();
+        $datos['assetUrl'] = app_asset_url();
         foreach ($datos as $key => $value) {
             $$key = $value;  // Doble signo de dolar significa: variable variable, básicamente nuestra variable sigue siendo la original, pero al asignarla a otra no la reescribe, mantiene su valor, de esta forma el nombre de la variable se asigna dinamicamente
         }
@@ -35,7 +32,8 @@ class Router {
     }
 
     public function comprobarRutas(){
-        $urlActual = $_SERVER['PATH_INFO'] ?? '/';
+   
+        $urlActual = app_current_path();
         $metodo = $_SERVER['REQUEST_METHOD'];
         if($metodo === 'GET'){
             $fn = $this->getRoutes[$urlActual] ?? null;

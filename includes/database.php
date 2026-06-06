@@ -1,4 +1,3 @@
-
 <?php
 // Conectar a MySQL
 $db = mysqli_connect($_ENV['BD_HOSTD'], $_ENV['BD_USERD'], $_ENV['BD_PASSD'], $_ENV['BD_NAMED']);

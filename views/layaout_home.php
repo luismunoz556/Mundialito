@@ -1,10 +1,6 @@
 <?php
-$script = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
-$baseUrl = str_replace('\\', '/', dirname($script));
-if ($baseUrl === '/' || $baseUrl === '.') {
-    $baseUrl = '';
-}
-$baseUrl = rtrim($baseUrl, '/');
+$baseUrl = app_base_url();
+$assetUrl = app_asset_url();
 
 $cssFile = __DIR__ . '/../public/build/css/app.css';
 $cssVersion = file_exists($cssFile) ? filemtime($cssFile) : time();
@@ -17,12 +13,12 @@ $esAdmin = !empty($_SESSION['admin']);
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Mundialito - Panel</title>
-        <link rel="icon" type="image/x-icon" href="<?php echo s($baseUrl); ?>/build/img/Mundialito_New.webp">
+        <link rel="icon" type="image/x-icon" href="<?php echo s($assetUrl); ?>/build/img/Mundialito_New.webp">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="<?php echo s($baseUrl); ?>/build/css/app.css?v=<?php echo $cssVersion; ?>">
-        <script src="<?php echo s($baseUrl); ?>/build/js/app.js?v=<?php echo $jsVersion; ?>" defer></script>
+        <link rel="stylesheet" href="<?php echo s($assetUrl); ?>/build/css/app.css?v=<?php echo $cssVersion; ?>">
+        <script src="<?php echo s($assetUrl); ?>/build/js/app.js?v=<?php echo $jsVersion; ?>" defer></script>
     </head>
     <body>
         <div class="dashboard-layout">

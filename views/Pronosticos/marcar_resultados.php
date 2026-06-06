@@ -37,8 +37,8 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
                 $eqV = $equiposPorId[$idVis] ?? null;
                 $nombreL = $eqL->nombre ?? 'Local';
                 $nombreV = $eqV->nombre ?? 'Visitante';
-                $srcL = $urlEscudo($baseUrl, $eqL->logo ?? '');
-                $srcV = $urlEscudo($baseUrl, $eqV->logo ?? '');
+                $srcL = $urlEscudo($assetUrl ?? app_asset_url(), $eqL->logo ?? '');
+                $srcV = $urlEscudo($assetUrl ?? app_asset_url(), $eqV->logo ?? '');
                 $hora = trim((string) ($partido->hra_partido ?? ''));
                 $j = $partido->jornada ?? '';
                 if ($jornadaCabecera !== $j):

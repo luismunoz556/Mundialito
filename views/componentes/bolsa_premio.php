@@ -13,7 +13,9 @@ $inscritos = (int) ($bolsaPremio['inscritos'] ?? 0);
 $premio1 = (float) ($bolsaPremio['premio_1'] ?? 0);
 $premio2 = (float) ($bolsaPremio['premio_2'] ?? 0);
 $premio3 = (float) ($bolsaPremio['premio_3'] ?? 0);
-$imgBase = s($baseUrl ?? '') . '/build/img';
+$baseUrl = $baseUrl ?? '';
+$assetUrl = $assetUrl ?? app_asset_url();
+$imgBase = s($assetUrl) . '/build/img';
 ?>
 <section class="bolsa-premio" aria-labelledby="bolsa-premio-titulo">
     <div class="bolsa-premio__brillo" aria-hidden="true"></div>
@@ -39,7 +41,7 @@ $imgBase = s($baseUrl ?? '') . '/build/img';
                     data-bolsa-contador
                     data-bolsa-total="<?php echo s(number_format($total, 2, '.', '')); ?>"
                 >0</span>
-                <span class="bolsa-premio__moneda">MXN</span>
+                <span class="bolsa-premio__moneda">COL</span>
             </div>
 
             <div class="bolsa-premio__stats">

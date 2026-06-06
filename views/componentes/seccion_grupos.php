@@ -2,6 +2,7 @@
 
 $grupos = $grupos ?? [];
 $baseUrl = $baseUrl ?? '';
+$assetUrl = $assetUrl ?? app_asset_url();
 $modoNav = $modoNav ?? 'tabs';
 $idSeccion = $idSeccion ?? 'grupos';
 $tituloSeccion = $tituloSeccion ?? 'Grupos del Mundial 2026';
@@ -30,9 +31,9 @@ $navCards = $modoNav === 'cards';
         >
             <span class="panel-grupos__card-media">
                 <picture>
-                    <source srcset="<?php echo s($baseUrl); ?>/build/img/<?php echo s($imgCard); ?>.avif" type="image/avif">
+                    <source srcset="<?php echo s($assetUrl); ?>/build/img/<?php echo s($imgCard); ?>.avif" type="image/avif">
                     <img
-                        src="<?php echo s($baseUrl); ?>/build/img/<?php echo s($imgCard); ?>.webp"
+                        src="<?php echo s($assetUrl); ?>/build/img/<?php echo s($imgCard); ?>.webp"
                         alt=""
                         class="panel-grupos__card-img"
                         loading="lazy"
@@ -81,9 +82,9 @@ $navCards = $modoNav === 'cards';
             <div class="portada-grupos__cabecera">
                 <div class="portada-grupos__hero">
                     <picture class="portada-grupos__hero-media">
-                        <source srcset="<?php echo s($baseUrl); ?>/build/img/<?php echo s($imgGrupo); ?>.avif" type="image/avif">
+                        <source srcset="<?php echo s($assetUrl); ?>/build/img/<?php echo s($imgGrupo); ?>.avif" type="image/avif">
                         <img
-                            src="<?php echo s($baseUrl); ?>/build/img/<?php echo s($imgGrupo); ?>.webp"
+                            src="<?php echo s($assetUrl); ?>/build/img/<?php echo s($imgGrupo); ?>.webp"
                             alt=""
                             class="portada-grupos__hero-img"
                             loading="lazy"
@@ -98,7 +99,7 @@ $navCards = $modoNav === 'cards';
                     </div>
                     <div class="portada-grupos__hero-deco" aria-hidden="true">
                         <img
-                            src="<?php echo s($baseUrl); ?>/build/img/<?php echo s($imgDeco); ?>.webp"
+                            src="<?php echo s($assetUrl); ?>/build/img/<?php echo s($imgDeco); ?>.webp"
                             alt=""
                             class="portada-grupos__hero-deco-img"
                             loading="lazy"
@@ -125,7 +126,7 @@ $navCards = $modoNav === 'cards';
                         <?php
                         $pos = (int) ($fila['position'] ?? 0) > 0 ? (int) $fila['position'] : $i + 1;
                         $nombreEquipo = (string) ($fila['nombre'] ?? '');
-                        $srcEscudo = url_escudo_seleccion($baseUrl, $nombreEquipo, $fila['logo'] ?? '');
+                        $srcEscudo = url_escudo_seleccion($assetUrl, $nombreEquipo, $fila['logo'] ?? '');
                         ?>
                         <tr class="portada-grupos__fila">
                             <td class="portada-grupos__td portada-grupos__td--pos"><?php echo $pos; ?></td>

@@ -74,7 +74,8 @@ function url_escudo_desde_logo(string $base, ?string $logo): ?string
     if (str_starts_with($archivo, 'http://') || str_starts_with($archivo, 'https://') || str_starts_with($archivo, '/')) {
         return $archivo;
     }
-    return rtrim($base, '/') . '/build/img/' . ltrim(str_replace('public/', '', $archivo), '/');
+    $archivo = preg_replace('#^(?:public/)?build/img/#', '', $archivo);
+    return rtrim($base, '/') . '/build/img/' . ltrim($archivo, '/');
 }
 
 function url_escudo_seleccion(string $base, string $nombreEquipo, ?string $logoDb = null): ?string

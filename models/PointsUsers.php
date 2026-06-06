@@ -35,6 +35,7 @@ class PointsUsers extends ActiveRecord
                     COALESCE(pu.ant_position, 0) AS ant_position
                   FROM usuarios u
                   LEFT JOIN " . static::$tabla . " pu ON pu.id_user = u.id
+                  WHERE u.admin = 0
                   ORDER BY 
                     CASE WHEN COALESCE(pu.points, 0) = 0 AND COALESCE(pu.position, 0) = 0 THEN 1 ELSE 0 END,
                     COALESCE(pu.position, 9999) ASC,

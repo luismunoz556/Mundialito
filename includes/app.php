@@ -2,6 +2,10 @@
 
 use Model\ActiveRecord;
 
+if (!ob_get_level()) {
+    ob_start();
+}
+
 require __DIR__ . '/../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->safeLoad();

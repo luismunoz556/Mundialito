@@ -9,6 +9,7 @@ use Model\Usuario;
 class LoginController {
     public static function login(Router $router) {
         
+        
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
             $email = trim((string) ($_POST['email'] ?? ''));
             $password = (string) ($_POST['password'] ?? '');
@@ -28,8 +29,7 @@ class LoginController {
                     $_SESSION['aprobado'] = $usuario->aprobado;
                     $_SESSION['puntos'] = $usuario->puntos;
                     $_SESSION['pago'] = $usuario->pago;
-                    header('Location: /pronosticos');
-                    return;
+                    app_redirect('/pronosticos');
                 } else {
                     Usuario::setAlerta('error', 'Email o contraseña incorrectos');
                 }
@@ -62,7 +62,7 @@ class LoginController {
             if(empty($alertas)) {
                 $usuario->guardar();
                 Usuario::setAlerta('success', 'Usuario creado correctamente a la espera de aprobación');
-                header('Location: /registro?exito=1');
+                app_redirect('/registro?exito=1');
             }
         
         }
@@ -79,7 +79,10 @@ class LoginController {
 
     public static function logout(Router $router) {
         $_SESSION = [];
-        header('Location: /login');
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+        app_redirect('/login');
     }
 
     public static function olvidar_password(Router $router) {
@@ -98,8 +101,7 @@ class LoginController {
                 } else {
                     $usuario->password = password_hash($nuevaPassword, PASSWORD_BCRYPT);
                     $usuario->guardar();
-                    header('Location: /login?reset=1');
-                    return;
+                    app_redirect('/login?reset=1');
                 }
             }
         }

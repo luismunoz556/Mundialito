@@ -15,21 +15,18 @@ class PronosticosController {
     public static function index(Router $router) {
         $jornadas = Matches::agrupadoPorJornada();
         if (empty($_SESSION['id'])) {
-            header('Location: /login');
-            return;
+            app_redirect('/login');
         }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($_SESSION['admin'])) {
-                header('Location: /pronosticos');
-                return;
+                app_redirect('/pronosticos');
             }
 
             $formAccion = $_POST['form_accion'] ?? 'jornadas';
 
             if ($formAccion === 'usuarios') {
                 self::guardarGestionUsuarios();
-                header('Location: /pronosticos?usuarios=1');
-                return;
+                app_redirect('/pronosticos?usuarios=1');
             }
 
             $marcadas = isset($_POST['liberar_jornada']) ? (array) $_POST['liberar_jornada'] : [];
@@ -48,8 +45,7 @@ class PronosticosController {
                     $partido->guardar();
                 }
             }
-            header('Location: /pronosticos?jornadas=1');
-            return;
+            app_redirect('/pronosticos?jornadas=1');
         }
 
         $router->render('Pronosticos/index', [
@@ -71,7 +67,8 @@ class PronosticosController {
         $montos = isset($_POST['usuario_monto']) ? array_map('floatval', (array) $_POST['usuario_monto']) : [];
 
 
-        foreach ($ids as $idRaw) {
+        foreach ($ids as $index => $idRaw) {
+           // $index = $ids;
             $id = (int) $idRaw;
             if ($id <= 0) {
                 continue;
@@ -82,15 +79,14 @@ class PronosticosController {
             }
             $usuario->aprobado = in_array($id, $aprobados, true) ? 1 : 0;
             $usuario->pago = in_array($id, $pagos, true) ? 1 : 0;
-            $usuario->monto = $montos[$id] ?? 0;
+            $usuario->monto = $montos[$index] ?? 0;
             $usuario->guardar();
         }
     }
 
     public static function registro_pronosticos(Router $router) {
         if (empty($_SESSION['id'])) {
-            header('Location: /login');
-            return;
+            app_redirect('/login');
         }
 
         $usuario = Usuario::find($_SESSION['id']);
@@ -242,8 +238,7 @@ class PronosticosController {
 
     public static function tabla_puntos(Router $router) {
         if (empty($_SESSION['id'])) {
-            header('Location: /login');
-            return;
+            app_redirect('/login');
         }
 
         $participantes = PointsUsers::tablaGeneral();
@@ -255,13 +250,11 @@ class PronosticosController {
 
     public static function marcar_resultados(Router $router) {
         if (empty($_SESSION['id'])) {
-            header('Location: /login');
-            return;
+            app_redirect('/login');
         }
 
         if (empty($_SESSION['admin'])) {
-            header('Location: /registro_pronosticos');
-            return;
+            app_redirect('/registro_pronosticos');
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -333,8 +326,7 @@ class PronosticosController {
 
             }
 
-            header('Location: /marcar_resultados?ok=1');
-            return;
+            app_redirect('/marcar_resultados?ok=1');
         }
 
         $partidos = Matches::partidosLiberados();
@@ -362,13 +354,11 @@ class PronosticosController {
 
     public static function actualizar_marcadores(Router $router) {
         if (empty($_SESSION['id'])) {
-            header('Location: /login');
-            return;
+            app_redirect('/login');
         }
 
         if (empty($_SESSION['admin'])) {
-            header('Location: /registro_pronosticos');
-            return;
+            app_redirect('/registro_pronosticos');
         }
 
 
@@ -435,7 +425,7 @@ class PronosticosController {
             $fila->guardar();
             $posicion++;
         }
-        header('Location: /pronosticos?actualizado=1');
+        app_redirect('/pronosticos?actualizado=1');
         return;
     }
 }

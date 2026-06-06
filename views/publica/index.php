@@ -1,19 +1,20 @@
 <?php
 $baseUrl = $baseUrl ?? '';
+$assetUrl = $assetUrl ?? app_asset_url();
 $grupos = $grupos ?? [];
 $escudos = catalogo_escudos_mundial();
 ?>
 <main class="portada-mundialito">
     <header class="portada-header">
         <div class="portada-header__contenedor contenedor-principal">
-            <a href="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/" class="portada-header__logo" aria-label="Mundialito inicio">
-                <img src="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/build/img/Mundialito_New.webp" alt="" class="portada-header__logo-img">
+            <a href="<?php echo htmlspecialchars($baseUrl); ?>/" class="portada-header__logo" aria-label="Mundialito inicio">
+                <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/Mundialito_New.webp" alt="" class="portada-header__logo-img">
                 <span class="portada-header__logo-texto">Mundialito</span>
             </a>
             <div class = "contenedor_enlaces">   
                 <a href="#grupos" class="portada-header__btn btn_enlaces">Grupos</a>
-                <a href="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/lista" class="portada-header__btn btn_enlaces">Lista Participantes</a>
-                <a href="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/login" class="portada-header__btn btn_enlaces">Iniciar sesión</a>
+                <a href="<?php echo htmlspecialchars($baseUrl); ?>/lista" class="portada-header__btn btn_enlaces">Lista Participantes</a>
+                <a href="<?php echo htmlspecialchars($baseUrl); ?>/login" class="portada-header__btn btn_enlaces">Iniciar sesión</a>
             </div>
         </div>
     </header>
@@ -64,7 +65,7 @@ $escudos = catalogo_escudos_mundial();
             <div class="portada-escudos__marquee-inner">
                 <?php foreach (array_merge($escudos, $escudos) as $e) : ?>
                 <div class="portada-escudos__marquee-item">
-                    <img src="<?php echo htmlspecialchars($baseUrl); ?>/build/img/<?php echo htmlspecialchars($e['file']); ?>.webp" alt="" width="56" height="56" loading="lazy" class="portada-escudos__img">
+                    <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/<?php echo htmlspecialchars($e['file']); ?>.webp" alt="" width="56" height="56" loading="lazy" class="portada-escudos__img">
                 </div>
                 <?php endforeach; ?>
             </div>
@@ -72,7 +73,7 @@ $escudos = catalogo_escudos_mundial();
         <div class="portada-escudos__grid contenedor-principal">
             <?php foreach ($escudos as $e) : ?>
             <div class="portada-escudos__item" title="<?php echo htmlspecialchars($e['nombre']); ?>">
-                <img src="<?php echo htmlspecialchars($baseUrl); ?>/build/img/<?php echo htmlspecialchars($e['file']); ?>.webp" alt="<?php echo htmlspecialchars($e['nombre']); ?>" width="64" height="64" loading="lazy" class="portada-escudos__img">
+                <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/<?php echo htmlspecialchars($e['file']); ?>.webp" alt="<?php echo htmlspecialchars($e['nombre']); ?>" width="64" height="64" loading="lazy" class="portada-escudos__img">
                 <span class="portada-escudos__nombre"><?php echo htmlspecialchars($e['nombre']); ?></span>
             </div>
             <?php endforeach; ?>
@@ -82,16 +83,16 @@ $escudos = catalogo_escudos_mundial();
     <section class="portada-galeria contenedor-principal" aria-hidden="true">
         <div class="portada-galeria__grid">
             <picture class="portada-galeria__item">
-                <source srcset="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/build/img/mun02.avif" type="image/avif">
-                <img src="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/build/img/mun02.webp" alt="" loading="lazy">
+                <source srcset="<?php echo htmlspecialchars($assetUrl); ?>/build/img/mun02.avif" type="image/avif">
+                <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/mun02.webp" alt="" loading="lazy">
             </picture>
             <picture class="portada-galeria__item">
-                <source srcset="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/build/img/mun03.avif" type="image/avif">
-                <img src="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/build/img/mun03.webp" alt="" loading="lazy">
+                <source srcset="<?php echo htmlspecialchars($assetUrl); ?>/build/img/mun03.avif" type="image/avif">
+                <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/mun03.webp" alt="" loading="lazy">
             </picture>
             <picture class="portada-galeria__item">
-                <source srcset="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/build/img/mun04.avif" type="image/avif">
-                <img src="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/build/img/mun04.webp" alt="" loading="lazy">
+                <source srcset="<?php echo htmlspecialchars($assetUrl); ?>/build/img/mun04.avif" type="image/avif">
+                <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/mun04.webp" alt="" loading="lazy">
             </picture>
         </div>
     </section>
@@ -126,8 +127,8 @@ $escudos = catalogo_escudos_mundial();
         </ul>
 
         <div class="portada-cta">
-            <a href="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/login" class="btn btn--principal">Iniciar sesión</a>
-            <a href="<?php echo htmlspecialchars($baseUrl ?? ''); ?>/registro" class="btn btn--secundario">Crear cuenta</a>
+            <a href="<?php echo htmlspecialchars($baseUrl); ?>/login" class="btn btn--principal">Iniciar sesión</a>
+            <a href="<?php echo htmlspecialchars($baseUrl); ?>/registro" class="btn btn--secundario">Crear cuenta</a>
         </div>
     </section>
 

@@ -1,6 +1,15 @@
-DirectoryIndex index.php
+DirectoryIndex public/index.php
 
-RewriteEngine On
-RewriteRule ^$ public/index.php [L]
-RewriteRule ^((?!public/).*)$ public/$1 [L,NC]
-RewriteBase /
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Archivos en public/ accesibles como /public/...
+    RewriteRule ^public/ - [L]
+
+    # CSS, JS, imágenes: /build/... → public/build/...
+    RewriteRule ^build/(.*)$ public/build/$1 [L]
+
+    RewriteRule ^$ public/index.php [L]
+    RewriteRule ^(.+)$ public/index.php [L,QSA]
+</IfModule>

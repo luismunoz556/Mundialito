@@ -1,12 +1,13 @@
 <?php
 $baseUrl = $baseUrl ?? '';
+$assetUrl = $assetUrl ?? app_asset_url();
 $participantes = $participantes ?? [];
 ?>
 <main class="portada-mundialito">
     <header class="portada-header">
         <div class="portada-header__contenedor contenedor-principal">
             <a href="<?php echo htmlspecialchars($baseUrl); ?>/" class="portada-header__logo" aria-label="Mundialito inicio">
-                <img src="<?php echo htmlspecialchars($baseUrl); ?>/build/img/Mundialito_New.webp" alt="" class="portada-header__logo-img">
+                <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/Mundialito_New.webp" alt="" class="portada-header__logo-img">
                 <span class="portada-header__logo-texto">Mundialito</span>
             </a>
             <div class="contenedor_enlaces">

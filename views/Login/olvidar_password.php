@@ -1,10 +1,11 @@
 <?php
 $baseUrl = $baseUrl ?? '';
+$assetUrl = $assetUrl ?? app_asset_url();
 ?>
 <div class="auth-pagina">
     <header class="auth-header">
         <a href="<?php echo htmlspecialchars($baseUrl); ?>/" class="auth-header__logo" aria-label="Mundialito inicio">
-            <img src="<?php echo htmlspecialchars($baseUrl); ?>/build/img/Mundialito_New.webp" alt="Mundialito" class="auth-header__logo-img">
+            <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/Mundialito_New.webp" alt="Mundialito" class="auth-header__logo-img">
             <span class="auth-header__logo-texto">Mundialito</span>
         </a>
         <a href="<?php echo htmlspecialchars($baseUrl); ?>/login" class="auth-header__enlace">Iniciar sesión</a>
@@ -25,7 +26,7 @@ $baseUrl = $baseUrl ?? '';
 
             <form action="<?php echo s($baseUrl); ?>/olvidar_password" method="post" class="auth-formulario">
                 <div class="auth-formulario__logo">
-                    <img src="<?php echo s($baseUrl); ?>/build/img/Mundialito_New.webp" alt="Mundialito" class="auth-formulario__logo-img">
+                    <img src="<?php echo s($assetUrl); ?>/build/img/Mundialito_New.webp" alt="Mundialito" class="auth-formulario__logo-img">
                 </div>
                 <div class="auth-formulario__campo">
                     <label for="olvidar-email" class="auth-formulario__label">Email</label>
