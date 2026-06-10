@@ -14,11 +14,15 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
     $base = str_replace('public/', '', $archivo);
     return $base;
 };
+$imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
 ?>
-<div class="contenedor-principal">
-    <div class="pronosticos-encabezado">
-        <h2>Registro de pronósticos</h2>
-        <p>Indica el marcador que pronosticas para cada partido disponible.</p>
+<div class="contenedor-principal registro-pronosticos-pagina">
+    <div class="registro-pronosticos-pagina__principal">
+    <div class="pronosticos-encabezado registro-pronosticos-encabezado">
+        <div class="registro-pronosticos-encabezado__texto">
+            <h2>Registro de pronósticos</h2>
+            <p>Indica el marcador que pronosticas para cada partido disponible.</p>
+        </div>
     </div>
 
     <?php if (empty($partidos) || $usuario->pago == 0): ?>
@@ -51,6 +55,10 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
                 $puedeEditarPronostico = $partido->permiteEdicionPronostico();
                 $limiteEdicion = $partido->limiteEdicionPronostico();
                 $textoLimiteEdicion = $limiteEdicion ? $limiteEdicion->format('d/m/Y H:i') : '';
+                $limiteIso = $limiteEdicion ? $limiteEdicion->format('c') : '';
+                $segundosRestantes = $limiteEdicion
+                    ? max(0, $limiteEdicion->getTimestamp() - time())
+                    : 0;
                 $puntosGanados = $puntosPorPartido[(int) $partido->id] ?? null;
                 $resultadoOficialDisponible = $puntosGanados !== null;
                 if ($jornadaCabecera !== $j):
@@ -86,8 +94,8 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
                                                 class="registro-partidos__escudo"
                                                 src="<?php echo s($srcL); ?>"
                                                 alt=""
-                                                width="56"
-                                                height="56"
+                                                width="104"
+                                                height="104"
                                                 loading="lazy"
                                             >
                                         <?php else: ?>
@@ -144,8 +152,8 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
                                                 class="registro-partidos__escudo"
                                                 src="<?php echo s($srcV); ?>"
                                                 alt=""
-                                                width="56"
-                                                height="56"
+                                                width="104"
+                                                height="104"
                                                 loading="lazy"
                                             >
                                         <?php else: ?>
@@ -157,6 +165,58 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
                                     <span class="registro-partidos__nombre-equipo"><?php echo s($nombreV); ?></span>
                                 </div>
                             </div>
+
+                            <?php if ($limiteIso !== ''): ?>
+                                <div
+                                    class="pronostico-plazo<?php echo $puedeEditarPronostico ? '' : ' pronostico-plazo--cerrado'; ?>"
+                                    data-pronostico-timer
+                                    data-limite="<?php echo s($limiteIso); ?>"
+                                    data-segundos-inicial="<?php echo (int) $segundosRestantes; ?>"
+                                    <?php if (!$puedeEditarPronostico): ?>data-expirado="1"<?php endif; ?>
+                                    aria-live="polite"
+                                    aria-atomic="true"
+                                >
+                                    <div class="pronostico-plazo__linea">
+                                        <span class="pronostico-plazo__aviso" data-timer-titulo>
+                                            <?php echo $puedeEditarPronostico ? 'Plazo abierto' : 'Plazo cerrado'; ?>
+                                        </span>
+                                        <span class="pronostico-plazo__estado" data-timer-badge<?php echo $puedeEditarPronostico ? ' hidden' : ''; ?>>
+                                            <?php echo $puedeEditarPronostico ? 'Abierto' : 'Cerrado'; ?>
+                                        </span>
+                                    </div>
+
+                                    <p class="pronostico-plazo__frase" data-timer-texto>
+                                        <?php echo $puedeEditarPronostico ? 'Calculando tiempo restante…' : 'El registro ya no está disponible.'; ?>
+                                    </p>
+
+                                    <p class="pronostico-plazo__digital" aria-hidden="true">
+                                        <span class="pronostico-plazo__parte" data-timer-unidad-dias hidden>
+                                            <span class="pronostico-plazo__valor" data-timer-d>0</span><small>d</small>
+                                        </span>
+                                        <span class="pronostico-plazo__parte">
+                                            <span class="pronostico-plazo__valor" data-timer-h>00</span><small>h</small>
+                                        </span>
+                                        <span class="pronostico-plazo__parte">
+                                            <span class="pronostico-plazo__valor" data-timer-m>00</span><small>m</small>
+                                        </span>
+                                        <span class="pronostico-plazo__parte">
+                                            <span class="pronostico-plazo__valor" data-timer-s>00</span><small>s</small>
+                                        </span>
+                                    </p>
+
+                                    <div class="pronostico-plazo__barra" aria-hidden="true">
+                                        <span class="pronostico-plazo__barra-fill" data-timer-barra style="width: 100%;"></span>
+                                    </div>
+
+                                    <p class="pronostico-plazo__limite" data-timer-detalle>
+                                        <?php if ($puedeEditarPronostico): ?>
+                                            Límite: <?php echo s($textoLimiteEdicion); ?> (1 h antes del partido).
+                                        <?php else: ?>
+                                            Cerró el <?php echo s($textoLimiteEdicion); ?>.
+                                        <?php endif; ?>
+                                    </p>
+                                </div>
+                            <?php endif; ?>
                         </article>
                         <aside class="registro-partidos__resultado">
                             <?php if ($resultadoOficialDisponible): ?>
@@ -211,4 +271,19 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
+    </div>
+
+    <aside class="registro-pronosticos-pagina__emblema" aria-hidden="true">
+        <picture class="registro-pronosticos-pagina__emblema-marco">
+            <source srcset="<?php echo $imgBase; ?>/mun03.avif" type="image/avif">
+            <img
+                class="registro-pronosticos-pagina__emblema-img"
+                src="<?php echo $imgBase; ?>/mun03.webp"
+                alt=""
+                width="160"
+                height="200"
+                loading="lazy"
+            >
+        </picture>
+    </aside>
 </div>

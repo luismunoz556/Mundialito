@@ -7,7 +7,6 @@ namespace LuisMunoz\Mundialito\Service;
 use LuisMunoz\Mundialito\Config\FootballData;
 use RuntimeException;
 
-
 final class FootballDataClient
 {
     private string $cacheDir;
@@ -18,8 +17,8 @@ final class FootballDataClient
     }
 
     /**
-     * @param  string  $path  Ruta relativa a la v4, p. ej. "teams/5/matches"
-     * @param  array<string, string|int|float|bool>  $query  Parámetros de consulta opcionales
+     * @param  string  $path  Ruta relativa a la v4, p. ej. "competitions/WC/matches"
+     * @param  array<string, string|int|float|bool|null>  $query
      * @return array<string, mixed>
      */
     public function get(string $path, array $query = []): array
@@ -39,24 +38,14 @@ final class FootballDataClient
             return $cached;
         }
 
-        $context = stream_context_create([
-            'http' => [
-                'method' => 'GET',
-                'header' => implode("\r\n", [
-                    'X-Auth-Token: ' . FootballData::token(),
-                    'User-Agent: ' . FootballData::userAgent(),
-                    'Accept: application/json',
-                ]),
-                'timeout' => 20,
-            ],
-        ]);
+        [$status, $raw, $error] = $this->request($url);
 
-        $raw = @file_get_contents($url, false, $context);
-        if ($raw === false) {
-            throw new RuntimeException('No se pudo conectar con football-data.org.');
+        if ($raw === false || $raw === '') {
+            throw new RuntimeException(
+                'No se pudo conectar con football-data.org.' . ($error !== '' ? ' ' . $error : '')
+            );
         }
 
-        $status = $this->statusFromHeaders($http_response_header ?? []);
         if ($status >= 400) {
             throw new RuntimeException(
                 'football-data.org respondió HTTP ' . $status . ': ' . mb_substr($raw, 0, 300)
@@ -76,6 +65,100 @@ final class FootballDataClient
         $this->writeCache($url, $raw);
 
         return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function worldCupMatches(): array
+    {
+        return $this->get('competitions/WC/matches');
+    }
+
+    public function worldCupMatchesforIdMatch(int $idMatch): array
+    {
+        return $this->get('matches/' . $idMatch);
+    }
+
+    /**
+     * @return array{0: int, 1: string|false, 2: string}
+     */
+    private function request(string $url): array
+    {
+        if (function_exists('curl_init')) {
+            return $this->requestWithCurl($url);
+        }
+
+        return $this->requestWithStream($url);
+    }
+
+    /**
+     * @return array{0: int, 1: string|false, 2: string}
+     */
+    private function requestWithCurl(string $url): array
+    {
+        $headers = [
+            'X-Auth-Token: ' . FootballData::token(),
+            'Accept: application/json',
+        ];
+
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return [0, false, 'No se pudo iniciar cURL.'];
+        }
+
+        $options = [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_FOLLOWLOCATION => true,
+        ];
+
+        if (FootballData::sslVerify()) {
+            $options[CURLOPT_SSL_VERIFYPEER] = true;
+            $options[CURLOPT_SSL_VERIFYHOST] = 2;
+            $caBundle = FootballData::caBundle();
+            if ($caBundle !== '') {
+                $options[CURLOPT_CAINFO] = $caBundle;
+            }
+        } else {
+            $options[CURLOPT_SSL_VERIFYPEER] = false;
+            $options[CURLOPT_SSL_VERIFYHOST] = 0;
+        }
+
+        curl_setopt_array($ch, $options);
+
+        $raw = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $error = curl_error($ch);
+        curl_close($ch);
+
+        return [$status, is_string($raw) ? $raw : false, $error];
+    }
+
+    /**
+     * @return array{0: int, 1: string|false, 2: string}
+     */
+    private function requestWithStream(string $url): array
+    {
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'header' => implode("\r\n", [
+                    'X-Auth-Token: ' . FootballData::token(),
+                    'Accept: application/json',
+                ]),
+                'timeout' => 20,
+            ],
+            'ssl' => [
+                'verify_peer' => FootballData::sslVerify(),
+                'verify_peer_name' => FootballData::sslVerify(),
+            ],
+        ]);
+
+        $raw = @file_get_contents($url, false, $context);
+
+        return [$this->statusFromHeaders($http_response_header ?? []), $raw, ''];
     }
 
     /**

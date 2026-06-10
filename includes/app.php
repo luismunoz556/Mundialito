@@ -10,6 +10,8 @@ require __DIR__ . '/../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->safeLoad();
 
+date_default_timezone_set('America/Bogota');
+
 // Mantener datos entre requests (por ejemplo alertas flash y $_SESSION['empresa_id'])
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

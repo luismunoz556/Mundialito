@@ -238,6 +238,22 @@
     }
   }
 
+  .registro-pronosticos-pagina {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .registro-pronosticos-pagina__emblema {
+    position: static;
+    order: -1;
+    width: 5.5rem;
+    margin: 0 0 0.35rem auto;
+  }
+
+  .registro-pronosticos-encabezado {
+    text-align: left;
+  }
+
   .bolsa-premio {
     padding: 1.35rem 1.1rem 1.1rem;
     margin-bottom: 2rem;

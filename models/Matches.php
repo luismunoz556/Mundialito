@@ -4,7 +4,7 @@ namespace Model;
 
 class Matches extends ActiveRecord {
     protected static $tabla = 'matches';
-    protected static $columnasDB = ['id', 'id_eqL', 'id_eqV', 'mar_Lo', 'mar_V', 'jornada', 'hra_partido','libera'];
+    protected static $columnasDB = ['id', 'id_eqL', 'id_eqV', 'mar_Lo', 'mar_V', 'jornada', 'hra_partido','libera','api'];
     public $id;
     public $id_eqL;
     public $id_eqV;
@@ -14,6 +14,7 @@ class Matches extends ActiveRecord {
     public $hra_partido;
     public $libera;
     public $partidos;
+    public $api;
 
     public function __construct($args = [])
     {
@@ -26,6 +27,7 @@ class Matches extends ActiveRecord {
         $this->hra_partido = $args['hra_partido'] ?? null;
         $this->libera = $args['libera'] ?? null;
         $this->partidos = $args['partidos'] ?? null;
+        $this->api = $args['api'] ?? null;
     }
 
     public static function agrupadoPorJornada() {
@@ -49,6 +51,11 @@ class Matches extends ActiveRecord {
     }
 
     
+    private static function zonaHorariaColombia(): \DateTimeZone
+    {
+        return new \DateTimeZone('America/Bogota');
+    }
+
     public function limiteEdicionPronostico(): ?\DateTimeImmutable
     {
         $raw = $this->hra_partido ?? null;
@@ -56,7 +63,7 @@ class Matches extends ActiveRecord {
             return null;
         }
         try {
-            $inicio = new \DateTimeImmutable(trim((string) $raw));
+            $inicio = new \DateTimeImmutable(trim((string) $raw), self::zonaHorariaColombia());
         } catch (\Throwable $e) {
             return null;
         }
@@ -69,7 +76,18 @@ class Matches extends ActiveRecord {
         if ($limite === null) {
             return false;
         }
-        $ahora = $ahora ?? new \DateTimeImmutable('now');
+        $ahora = $ahora ?? new \DateTimeImmutable('now', self::zonaHorariaColombia());
         return $ahora->getTimestamp() <= $limite->getTimestamp();
+    }
+
+    public static function PartidomasReciente(){
+        $query = "SELECT * FROM matches WHERE hra_partido > NOW() ORDER BY hra_partido ASC LIMIT 1";
+        $resultado = self::consultarSQL($query);
+        $partido = array_shift($resultado);
+
+        if ($partido) {
+            return $partido;
+        }
+        return null;
     }
 }
