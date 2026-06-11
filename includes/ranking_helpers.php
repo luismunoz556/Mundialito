@@ -53,7 +53,12 @@ function formatear_actividad_reciente(?array $ultimo): string
 
     $loc = abreviar_seleccion($ultimo['local']);
     $vis = abreviar_seleccion($ultimo['visitante']);
-    $texto = sprintf(
+    $prefijoJornada = '';
+    if (!empty($ultimo['jornada'])) {
+        $prefijoJornada = 'J' . trim((string) $ultimo['jornada']) . ' · ';
+    }
+
+    $texto = $prefijoJornada . sprintf(
         'Acertó %s %d-%d %s',
         $loc,
         (int) $ultimo['mar_l'],

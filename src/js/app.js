@@ -293,10 +293,246 @@ function iniciarTimersPronostico() {
     tick();
 }
 
+function escaparHtml(texto) {
+    return String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function renderizarEscudoDetalle(url, nombre) {
+    if (url) {
+        return `<img class="ranking-detalle__escudo" src="${escaparHtml(url)}" alt="" width="44" height="44" loading="lazy">`;
+    }
+
+    const inicial = escaparHtml((nombre || '?').charAt(0));
+    return `<span class="ranking-detalle__escudo ranking-detalle__escudo--placeholder" aria-hidden="true">${inicial}</span>`;
+}
+
+function formatearMarcador(valor) {
+    return valor === null || valor === undefined ? '—' : String(valor);
+}
+
+function renderizarDetalleRanking(data) {
+    const partidos = (Array.isArray(data.partidos) ? data.partidos : [])
+        .filter((partido) => partido.resultado_oficial);
+
+    if (!partidos.length) {
+        return '<p class="ranking-detalle__vacio">Este participante no tiene pronósticos con resultado oficial marcado.</p>';
+    }
+
+    const items = partidos.map((partido) => {
+        const pronostico = `${formatearMarcador(partido.pronostico_local)} - ${formatearMarcador(partido.pronostico_visitante)}`;
+        const oficial = `${partido.resultado_local} - ${partido.resultado_visitante}`;
+        const puntos = `${partido.puntos ?? 0} pts`;
+
+        return `
+            <article class="ranking-detalle__partido">
+                ${partido.hora ? `<p class="ranking-detalle__partido-meta">${escaparHtml(partido.hora)}</p>` : ''}
+                <div class="ranking-detalle__partido-fila">
+                    <div class="ranking-detalle__equipo">
+                        ${renderizarEscudoDetalle(partido.escudo_local, partido.local)}
+                        <span class="ranking-detalle__equipo-nombre">${escaparHtml(partido.local)}</span>
+                    </div>
+                    <div class="ranking-detalle__marcadores">
+                        <div class="ranking-detalle__bloque">
+                            <span class="ranking-detalle__bloque-label">Pronóstico</span>
+                            <span class="ranking-detalle__bloque-valor">${pronostico}</span>
+                        </div>
+                        <div class="ranking-detalle__bloque">
+                            <span class="ranking-detalle__bloque-label">Oficial</span>
+                            <span class="ranking-detalle__bloque-valor">${oficial}</span>
+                        </div>
+                        <div class="ranking-detalle__bloque">
+                            <span class="ranking-detalle__bloque-label">Puntos</span>
+                            <span class="ranking-detalle__bloque-valor ranking-detalle__bloque-valor--puntos">${puntos}</span>
+                        </div>
+                    </div>
+                    <div class="ranking-detalle__equipo">
+                        ${renderizarEscudoDetalle(partido.escudo_visitante, partido.visitante)}
+                        <span class="ranking-detalle__equipo-nombre">${escaparHtml(partido.visitante)}</span>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
+
+    const totalPuntos = partidos.reduce((suma, partido) => suma + Number(partido.puntos ?? 0), 0);
+
+    return `
+        <div class="ranking-detalle__resumen">
+            <p class="ranking-detalle__total">Total mostrado: <strong>${totalPuntos} pts</strong></p>
+        </div>
+        <div class="ranking-detalle__lista">${items}</div>
+    `;
+}
+
+function cerrarDetalleRanking(modal, filaActiva) {
+    if (!modal) {
+        return;
+    }
+
+    modal.hidden = true;
+    document.body.classList.remove('ranking-detalle-abierto');
+
+    if (filaActiva) {
+        filaActiva.classList.remove('ranking-tabla__fila--activa');
+    }
+}
+
+function abrirDetalleRanking(modal, fila, apiUrl, contenido, titulo, subtitulo) {
+    const idUser = Number.parseInt(fila.dataset.userId ?? '0', 10);
+    const nombre = fila.dataset.userNombre ?? 'Participante';
+
+    if (!modal || !apiUrl || idUser <= 0) {
+        return;
+    }
+
+    const filaActiva = modal.closest('.ranking-fantasy')?.querySelector('.ranking-tabla__fila--activa');
+    if (filaActiva) {
+        filaActiva.classList.remove('ranking-tabla__fila--activa');
+    }
+
+    fila.classList.add('ranking-tabla__fila--activa');
+    modal.hidden = false;
+    document.body.classList.add('ranking-detalle-abierto');
+
+    if (titulo) {
+        titulo.textContent = `Pronósticos de ${nombre}`;
+    }
+
+    if (subtitulo) {
+        const jornada = modal.closest('.ranking-fantasy')?.dataset.jornadaActual;
+        subtitulo.textContent = jornada
+            ? `Jornada ${jornada} · solo resultados oficiales`
+            : 'Solo resultados oficiales';
+    }
+
+    if (contenido) {
+        contenido.innerHTML = '<p class="ranking-detalle__cargando">Cargando pronósticos…</p>';
+    }
+
+    fetch(`${apiUrl}?id_user=${idUser}`)
+        .then((response) => response.json().then((data) => ({ okHttp: response.ok, data })))
+        .then(({ okHttp, data }) => {
+            if (!contenido) {
+                return;
+            }
+
+            if (!okHttp || !data?.ok) {
+                contenido.innerHTML = `<p class="ranking-detalle__error">${escaparHtml(data?.mensaje ?? 'No se pudo cargar el detalle.')}</p>`;
+                if (subtitulo && data?.jornada) {
+                    subtitulo.textContent = `Jornada ${data.jornada}`;
+                }
+                return;
+            }
+
+            if (subtitulo) {
+                subtitulo.textContent = `Jornada ${data.jornada}`;
+            }
+
+            contenido.innerHTML = renderizarDetalleRanking(data);
+        })
+        .catch(() => {
+            if (contenido) {
+                contenido.innerHTML = '<p class="ranking-detalle__error">Error de conexión al cargar el detalle.</p>';
+            }
+        });
+}
+
+function iniciarDetalleRanking() {
+    const contenedor = document.querySelector('.ranking-fantasy[data-ranking-api]');
+    if (!contenedor) {
+        return;
+    }
+
+    const modal = contenedor.querySelector('#ranking-detalle');
+    const contenido = modal?.querySelector('[data-ranking-contenido]');
+    const titulo = modal?.querySelector('#ranking-detalle-titulo');
+    const subtitulo = modal?.querySelector('[data-ranking-subtitulo]');
+    const apiUrl = contenedor.dataset.rankingApi;
+
+    const manejarClicFila = (fila) => {
+        if (!fila) {
+            return;
+        }
+        abrirDetalleRanking(modal, fila, apiUrl, contenido, titulo, subtitulo);
+    };
+
+    contenedor.addEventListener('click', (event) => {
+        const cerrar = event.target.closest('[data-ranking-cerrar]');
+        if (cerrar) {
+            const filaActiva = contenedor.querySelector('.ranking-tabla__fila--activa');
+            cerrarDetalleRanking(modal, filaActiva);
+            return;
+        }
+
+        const fila = event.target.closest('.ranking-tabla__fila--clic');
+        if (fila) {
+            manejarClicFila(fila);
+        }
+    });
+
+    contenedor.addEventListener('keydown', (event) => {
+        const fila = event.target.closest('.ranking-tabla__fila--clic');
+        if (fila && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            manejarClicFila(fila);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modal && !modal.hidden) {
+            const filaActiva = contenedor.querySelector('.ranking-tabla__fila--activa');
+            cerrarDetalleRanking(modal, filaActiva);
+        }
+    });
+}
+
+function iniciarTogglePassword() {
+    document.querySelectorAll('[data-toggle-password]').forEach((boton) => {
+        boton.addEventListener('click', () => {
+            const contenedor = boton.closest('.auth-formulario__password');
+            const input = contenedor?.querySelector('input');
+            if (!input) {
+                return;
+            }
+
+            const visible = input.type === 'text';
+            input.type = visible ? 'password' : 'text';
+            boton.setAttribute('aria-pressed', String(!visible));
+            boton.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+
+            const texto = boton.querySelector('[data-toggle-texto]');
+            if (texto) {
+                texto.textContent = visible ? 'Ver' : 'Ocultar';
+            }
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     animarContadoresBolsa();
     iniciarTimersPronostico();
+    iniciarDetalleRanking();
+    iniciarTogglePassword();
+
+    iniciarToggleEscudos();
+
 });
+
+function iniciarToggleEscudos() {
+    document.querySelectorAll('.portada-escudos__item').forEach((item) => {
+        item.addEventListener('click', () => {
+            const nombre = item.getAttribute('title');
+            if (nombre) {
+                window.location.href = `/${nombre}`;
+            }
+        });
+    });
+}
 
 document.addEventListener('click', function (event) {
     const boton = event.target.closest('.btn-guardar');

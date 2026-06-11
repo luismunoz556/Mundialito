@@ -3,6 +3,13 @@ $equiposPorId = $equiposPorId ?? [];
 $partidos = $partidos ?? [];
 $guardadoOk = $guardadoOk ?? false;
 
+$valorMarcador = static function ($valor): string {
+    if ($valor === null || $valor === '') {
+        return '';
+    }
+    return (string) (int) $valor;
+};
+
 $urlEscudo = static function (string $base, ?string $logo): ?string {
     $logo = trim((string) $logo);
     if ($logo === '') {
@@ -56,7 +63,8 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
                             <?php endif; ?>
                         </div>
 
-                        <div class="registro-partidos__fila">
+                        <div 
+                        class="registro-partidos__fila">
                             <div class="registro-partidos__equipo registro-partidos__equipo--local">
                                 <div class="registro-partidos__escudo-wrap">
                                     <?php if ($srcL): ?>
@@ -86,7 +94,8 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
                                         min="0"
                                         max="99"
                                         step="1"
-                                        value="<?php echo s((string) ((int) ($partido->mar_Lo ?? 0))); ?>"
+                                        value="<?php echo s($valorMarcador($partido->mar_Lo ?? null)); ?>"
+                                        placeholder="—"
                                     >
                                 </label>
                                 <span class="registro-partidos__separador">—</span>
@@ -98,7 +107,8 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
                                         min="0"
                                         max="99"
                                         step="1"
-                                        value="<?php echo s((string) ((int) ($partido->mar_V ?? 0))); ?>"
+                                        value="<?php echo s($valorMarcador($partido->mar_V ?? null)); ?>"
+                                        placeholder="—"
                                     >
                                 </label>
                             </div>

@@ -25,6 +25,7 @@ $router->get('/logout', [LoginController::class, 'logout']);
 $router->get('/registro', [LoginController::class, 'registro']);
 $router->post('/registro', [LoginController::class, 'registro']);
 $router->get('/lista', [PrincipalController::class, 'lista']);
+$router->get('/ranking_detalle_usuario', [PrincipalController::class, 'ranking_detalle_usuario']);
 $router->get('/pronosticos', [PronosticosController::class, 'index']);
 $router->post('/pronosticos', [PronosticosController::class, 'index']);
 $router->get('/registro_pronosticos', [PronosticosController::class, 'registro_pronosticos']);
@@ -35,4 +36,8 @@ $router->get('/actualizar_marcadores', [PronosticosController::class, 'actualiza
 $router->get('/tabla_puntos', [PronosticosController::class, 'tabla_puntos']);
 $router->get('/olvidar_password', [LoginController::class, 'olvidar_password']);
 $router->post('/olvidar_password', [LoginController::class, 'olvidar_password']);
+$router->get('/Argentina', [PrincipalController::class, 'equipos']);
+$router->get('/Brasil', [PrincipalController::class, 'equipos']);
+$router->get('/Estados Unidos', [PrincipalController::class, 'equipos']);
+$router->get('/México', [PrincipalController::class, 'equipos']);
 $router->comprobarRutas();

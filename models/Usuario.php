@@ -97,5 +97,11 @@ class Usuario extends ActiveRecord
         ];
     }
 
+    public static function allUsuarios() {
+        $query = "SELECT * FROM " . static::$tabla . " WHERE admin = 0";
+        $resultado = self::consultarSQL($query);
+        return $resultado;
+    }
+
 }
 

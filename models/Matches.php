@@ -50,6 +50,14 @@ class Matches extends ActiveRecord {
         return self::consultarSQL($query);
     }
 
+    public static function conResultadoOficial(): array
+    {
+        $query = "SELECT * FROM matches
+            WHERE mar_Lo IS NOT NULL AND mar_V IS NOT NULL
+            ORDER BY CAST(jornada AS UNSIGNED), jornada, hra_partido, id";
+        return self::consultarSQL($query);
+    }
+
     
     private static function zonaHorariaColombia(): \DateTimeZone
     {
@@ -80,8 +88,49 @@ class Matches extends ActiveRecord {
         return $ahora->getTimestamp() <= $limite->getTimestamp();
     }
 
+    public static function jornadaDisponibleActual(): ?string
+    {
+        $query = "SELECT m.jornada
+                  FROM matches m
+                  INNER JOIN matches_points_users mpu ON mpu.id_match = m.id
+                  WHERE COALESCE(m.libera, 0) = 1
+                  GROUP BY m.jornada
+                  ORDER BY CAST(m.jornada AS UNSIGNED) DESC, m.jornada DESC
+                  LIMIT 1";
+
+        $resultado = self::$db->query($query);
+        if ($resultado && ($fila = $resultado->fetch_assoc())) {
+            $jornada = trim((string) ($fila['jornada'] ?? ''));
+            $resultado->free();
+            if ($jornada !== '') {
+                return $jornada;
+            }
+        }
+
+        $query = "SELECT jornada
+                  FROM matches
+                  WHERE COALESCE(libera, 0) = 1
+                    AND hra_partido IS NOT NULL
+                    AND hra_partido <= NOW()
+                  GROUP BY jornada
+                  ORDER BY CAST(jornada AS UNSIGNED) DESC, jornada DESC
+                  LIMIT 1";
+
+        $resultado = self::$db->query($query);
+        if ($resultado && ($fila = $resultado->fetch_assoc())) {
+            $jornada = trim((string) ($fila['jornada'] ?? ''));
+            $resultado->free();
+            return $jornada !== '' ? $jornada : null;
+        }
+
+        return null;
+    }
+
     public static function PartidomasReciente(){
-        $query = "SELECT * FROM matches WHERE hra_partido > NOW() ORDER BY hra_partido ASC LIMIT 1";
+        $query = "SELECT * FROM matches 
+            WHERE hra_partido > DATE_SUB(NOW(), INTERVAL 110 MINUTE) 
+                ORDER BY hra_partido ASC 
+            LIMIT 1";
         $resultado = self::consultarSQL($query);
         $partido = array_shift($resultado);
 

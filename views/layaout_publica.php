@@ -15,6 +15,11 @@ $cssVersion = file_exists($cssFile) ? filemtime($cssFile) : time();
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="<?php echo htmlspecialchars($assetUrl); ?>/build/css/app.css?v=<?php echo $cssVersion; ?>">
+        <?php
+        $jsFile = __DIR__ . '/../public/build/js/app.js';
+        $jsVersion = file_exists($jsFile) ? filemtime($jsFile) : time();
+        ?>
+        <script src="<?php echo htmlspecialchars($assetUrl); ?>/build/js/app.js?v=<?php echo $jsVersion; ?>" defer></script>
     </head>
     <body>
         <?php echo $contenido; ?>

@@ -164,7 +164,7 @@ class PronosticosController {
             http_response_code(422);
             echo json_encode([
                 'ok' => false,
-                'mensaje' => 'Datos del pron?stico inv?lidos'
+                'mensaje' => 'Datos del pronstico inválidos'
             ]);
             return;
         }
@@ -173,7 +173,7 @@ class PronosticosController {
             http_response_code(403);
             echo json_encode([
                 'ok' => false,
-                'mensaje' => 'Usuario inv?lido'
+                'mensaje' => 'Usuario inválido'
             ]);
             return;
         }
@@ -183,7 +183,7 @@ class PronosticosController {
             http_response_code(404);
             echo json_encode([
                 'ok' => false,
-                'mensaje' => 'Partido no disponible para pron?sticos'
+                'mensaje' => 'Partido no disponible para pronósticos'
             ]);
             return;
         }
@@ -195,8 +195,8 @@ class PronosticosController {
             echo json_encode([
                 'ok' => false,
                 'mensaje' => $detalle !== ''
-                    ? "El plazo para registrar o editar este pron?stico cerr? el {$detalle} (1 h antes del partido)."
-                    : 'No se pudo validar el horario del partido para este pron?stico.'
+                    ? "El plazo para registrar o editar este pronóstico cerró el {$detalle} (1 h antes del partido)."
+                    : 'No se pudo validar el horario del partido para este pronóstico.'
             ]);
             return;
         }
@@ -219,14 +219,14 @@ class PronosticosController {
             http_response_code(500);
             echo json_encode([
                 'ok' => false,
-                'mensaje' => 'No se pudo guardar el pron?stico'
+                'mensaje' => 'No se pudo guardar el pronóstico'
             ]);
             return;
         }
 
         echo json_encode([
             'ok' => true,
-            'mensaje' => 'Pron?stico guardado correctamente',
+            'mensaje' => 'Pronóstico guardado correctamente',
             'data' => [
                 'id_partido' => $partidoId,
                 'id_usuario' => $usuarioSesion,
@@ -276,55 +276,12 @@ class PronosticosController {
                     continue;
                 }
 
-                $eqLo= Equipos::find($partido->id_eqL);
-                $eqVi = Equipos::find($partido->id_eqV);
-
-                $groupLo = Groups::findE($eqLo->id_group, $eqLo->id);
-                $groupVi = Groups::findE($eqVi->id_group, $eqVi->id);
-
-                if (!$groupLo || !$groupVi) {
-                    continue;
-                }
-
-                if($local > $visitante){
-                    $puntosLo = 3;
-                    $puntosVi = 0;
-                }
-                else if($local < $visitante){
-                    $puntosLo = 0;
-                    $puntosVi = 3;
-                }
-                else{
-                    $puntosLo = 1;
-                    $puntosVi = 1;
-                }    
-
-
-                $groupLo->points += $puntosLo;
-                $groupLo->gf += $local;
-                $groupLo->gc += $visitante;
-                $groupLo->gd += $local - $visitante;
-                
-                
-                
-                $groupVi->points += $puntosVi;
-                $groupVi->gf += $visitante;
-                $groupVi->gc += $local;
-                $groupVi->gd += $visitante - $local;
-
-
-                Groups::actualizaGruposP($groupLo->id, $eqLo->id, $groupLo->points, $groupLo->position, $groupLo->gf, $groupLo->gc, $groupLo->gd);
-                Groups::actualizaGruposP($groupVi->id, $eqVi->id, $groupVi->points, $groupVi->position, $groupVi->gf, $groupVi->gc, $groupVi->gd);
-
-                Groups::recalcularPosiciones((int) $eqLo->id_group);
-
-
                 $partido->mar_Lo = $local;
                 $partido->mar_V = $visitante;
-
                 $partido->guardar();
-
             }
+
+            Groups::recalcularDesdePartidos();
 
             app_redirect('/marcar_resultados?ok=1');
         }
@@ -361,62 +318,78 @@ class PronosticosController {
             app_redirect('/registro_pronosticos');
         }
 
+        MatchesPointsUser::borrarTodos();
 
-        $usuarios = Usuario::all();
-        //debuguear($usuarios);
+        $partidosPorId = [];
+        foreach (Matches::conResultadoOficial() as $partido) {
+            $partidosPorId[(int) $partido->id] = $partido;
+        }
 
+        $usuarios = Usuario::allUsuarios();
+        $ranking = [];
 
         foreach ($usuarios as $usuario) {
-            MatchesPointsUser::borrarPuntos($usuario->id);
-            $pronosticos = MatchesUsers::where('id_user', $usuario->id);
+            $idUsuario = (int) $usuario->id;
+            $pronosticos = MatchesUsers::where('id_user', $idUsuario);
+
             foreach ($pronosticos as $pronostico) {
-                
-                $matchPoint = new MatchesPointsUser([
-                    'id_user' => $usuario->id,
-                    'id_match' => $pronostico->id_match,
-                    'points' => 0,
-                ]);
-                $partido = Matches::find($pronostico->id_match);
+                $idPartido = (int) $pronostico->id_match;
+                $partido = $partidosPorId[$idPartido] ?? null;
                 if (!$partido) {
                     continue;
                 }
-                if ($pronostico->marcador_local == $partido->mar_Lo && $pronostico->marcador_visitante == $partido->mar_V) {
-                    $matchPoint->points = 5;
+
+                $puntos = MatchesPointsUser::calcularPuntosPronostico($partido, $pronostico);
+                if ($puntos === null) {
+                    continue;
                 }
-                $puntos = MatchesPointsUser::validarResultado($partido->mar_Lo, $partido->mar_V, $pronostico->marcador_local, $pronostico->marcador_visitante);
-                $matchPoint->points += $puntos;
+
+                $matchPoint = new MatchesPointsUser([
+                    'id_user' => $idUsuario,
+                    'id_match' => $idPartido,
+                    'points' => $puntos,
+                ]);
                 $matchPoint->guardar();
             }
-            $punSuma = (int) (MatchesPointsUser::sumarPuntos($usuario->id) ?? 0);
-            $pointsUser = PointsUsers::where('id_user', $usuario->id);
-            if($pointsUser) {
+
+            $punSuma = (int) (MatchesPointsUser::sumarPuntos($idUsuario) ?? 0);
+            $pointsUser = PointsUsers::where('id_user', $idUsuario);
+            if ($pointsUser) {
                 $pointsUser->ant_points = (int) $pointsUser->points;
                 $pointsUser->points = $punSuma;
                 $pointsUser->guardar();
-            } else{
+            } else {
                 $pointsUser = new PointsUsers([
-                    'id_user' => $usuario->id,
+                    'id_user' => $idUsuario,
                     'points' => $punSuma,
                     'position' => 0,
-                    'ant_points' => 0
+                    'ant_points' => 0,
+                    'ant_position' => 0,
                 ]);
                 $pointsUser->guardar();
             }
+
+            $ranking[] = $pointsUser;
         }
 
-        $ranking = PointsUsers::all();
         foreach ($ranking as $fila) {
             $fila->ant_position = (int) ($fila->position ?? 0);
             $fila->guardar();
         }
 
-        usort($ranking, function ($a, $b) {
+        $stats = MatchesPointsUser::estadisticasPorUsuarios();
+        usort($ranking, function ($a, $b) use ($stats) {
             $puntosA = (int) ($a->points ?? 0);
             $puntosB = (int) ($b->points ?? 0);
-            if ($puntosA === $puntosB) {
-                return (int) $a->id_user <=> (int) $b->id_user;
+            if ($puntosA !== $puntosB) {
+                return $puntosB <=> $puntosA;
             }
-            return $puntosB <=> $puntosA;
+            $aciertosA = (int) ($stats[(int) $a->id_user]['aciertos'] ?? 0);
+            $aciertosB = (int) ($stats[(int) $b->id_user]['aciertos'] ?? 0);
+            if ($aciertosA !== $aciertosB) {
+                return $aciertosB <=> $aciertosA;
+            }
+            return (int) $a->id_user <=> (int) $b->id_user;
         });
 
         $posicion = 1;
@@ -425,7 +398,7 @@ class PronosticosController {
             $fila->guardar();
             $posicion++;
         }
+
         app_redirect('/pronosticos?actualizado=1');
-        return;
     }
 }

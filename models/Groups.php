@@ -205,6 +205,85 @@ public static function actualizaGruposP($idGrupo, $idEquipo, $points, $position,
     self::$db->query($query);
     }
 
-  
-   
+    public static function resetearEstadisticas(): void
+    {
+        $query = "UPDATE " . static::$tabla . " SET points = 0, gf = 0, gc = 0, gd = 0, position = 0";
+        self::$db->query($query);
+    }
+
+    private static function puntosPartido(int $local, int $visitante): array
+    {
+        if ($local > $visitante) {
+            return [3, 0];
+        }
+        if ($local < $visitante) {
+            return [0, 3];
+        }
+
+        return [1, 1];
+    }
+
+    public static function recalcularDesdePartidos(): void
+    {
+        self::resetearEstadisticas();
+
+        $acumulado = [];
+
+        foreach (Matches::conResultadoOficial() as $partido) {
+            $local = (int) $partido->mar_Lo;
+            $visitante = (int) $partido->mar_V;
+
+            $eqLo = Equipos::find($partido->id_eqL);
+            $eqVi = Equipos::find($partido->id_eqV);
+            if (!$eqLo || !$eqVi) {
+                continue;
+            }
+
+            if (!self::findE($eqLo->id_group, $eqLo->id) || !self::findE($eqVi->id_group, $eqVi->id)) {
+                continue;
+            }
+
+            [$puntosLo, $puntosVi] = self::puntosPartido($local, $visitante);
+
+            $equiposPartido = [
+                [(int) $eqLo->id_group, (int) $eqLo->id, $puntosLo, $local, $visitante],
+                [(int) $eqVi->id_group, (int) $eqVi->id, $puntosVi, $visitante, $local],
+            ];
+
+            foreach ($equiposPartido as [$idGrupo, $idEquipo, $puntos, $gf, $gc]) {
+                $clave = "{$idGrupo}_{$idEquipo}";
+                if (!isset($acumulado[$clave])) {
+                    $acumulado[$clave] = [
+                        'id_grupo' => $idGrupo,
+                        'id_equipo' => $idEquipo,
+                        'points' => 0,
+                        'gf' => 0,
+                        'gc' => 0,
+                        'gd' => 0,
+                    ];
+                }
+
+                $acumulado[$clave]['points'] += $puntos;
+                $acumulado[$clave]['gf'] += $gf;
+                $acumulado[$clave]['gc'] += $gc;
+                $acumulado[$clave]['gd'] += $gf - $gc;
+            }
+        }
+
+        foreach ($acumulado as $stats) {
+            self::actualizaGruposP(
+                $stats['id_grupo'],
+                $stats['id_equipo'],
+                $stats['points'],
+                0,
+                $stats['gf'],
+                $stats['gc'],
+                $stats['gd']
+            );
+        }
+
+        foreach (self::idsGrupos() as $idGrupo) {
+            self::recalcularPosiciones($idGrupo);
+        }
+    }
 }

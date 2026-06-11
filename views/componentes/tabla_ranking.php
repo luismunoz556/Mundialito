@@ -1,14 +1,19 @@
 <?php
-/**
- * Ranking fantasy: podio + tabla enriquecida.
- * Variable requerida: $participantes (array desde PointsUsers::tablaGeneral)
- */
+
 $participantes = $participantes ?? [];
 $top3 = array_slice($participantes, 0, 3);
 $medallas = ['🥇', '🥈', '🥉'];
 $clasesPodio = ['ranking-podio__card--oro', 'ranking-podio__card--plata', 'ranking-podio__card--bronce'];
+$baseUrl = $baseUrl ?? app_base_url();
+$jornadaDisponible = \Model\Matches::jornadaDisponibleActual();
 ?>
-<div class="ranking-fantasy">
+<div
+    class="ranking-fantasy"
+    data-ranking-api="<?php echo s($baseUrl); ?>/ranking_detalle_usuario"
+    <?php if ($jornadaDisponible !== null) : ?>
+    data-jornada-actual="<?php echo s((string) $jornadaDisponible); ?>"
+    <?php endif; ?>
+>
     <?php if (!empty($top3)) : ?>
     <div class="ranking-podio" aria-label="Top 3 del torneo">
         <?php foreach ($top3 as $i => $p) : ?>
@@ -34,6 +39,7 @@ $clasesPodio = ['ranking-podio__card--oro', 'ranking-podio__card--plata', 'ranki
     <?php endif; ?>
 
     <?php if (!empty($participantes)) : ?>
+    <p class="ranking-tabla__ayuda">Haz clic en un participante para ver sus pronósticos con resultado oficial marcado.</p>
     <div class="ranking-tabla__wrap">
         <table class="ranking-tabla">
             <thead>
@@ -56,7 +62,14 @@ $clasesPodio = ['ranking-podio__card--oro', 'ranking-podio__card--plata', 'ranki
                 $progreso = (int) ($p['progreso_lider'] ?? 0);
                 $diffLider = (int) ($p['diff_lider'] ?? 0);
                 ?>
-                <tr class="ranking-tabla__fila<?php echo $posicion <= 3 ? ' ranking-tabla__fila--top' : ''; ?>">
+                <tr
+                    class="ranking-tabla__fila ranking-tabla__fila--clic<?php echo $posicion <= 3 ? ' ranking-tabla__fila--top' : ''; ?>"
+                    data-user-id="<?php echo (int) ($p['id_user'] ?? 0); ?>"
+                    data-user-nombre="<?php echo s($p['nombre'] ?? ''); ?>"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Ver pronósticos de <?php echo s($p['nombre'] ?? ''); ?>"
+                >
                     <td class="ranking-tabla__td ranking-tabla__td--pos"><?php echo $posicion; ?></td>
                     <td class="ranking-tabla__td ranking-tabla__td--usuario">
                         <span class="ranking-tabla__nombre"><?php echo s($p['nombre']); ?></span>
@@ -91,4 +104,28 @@ $clasesPodio = ['ranking-podio__card--oro', 'ranking-podio__card--plata', 'ranki
     <?php else : ?>
     <p class="ranking-tabla__vacio">Aún no hay participantes en la tabla.</p>
     <?php endif; ?>
+
+    <div class="ranking-detalle" id="ranking-detalle" hidden>
+        <div class="ranking-detalle__backdrop" data-ranking-cerrar></div>
+        <section
+            class="ranking-detalle__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ranking-detalle-titulo"
+        >
+            <header class="ranking-detalle__cabecera">
+                <div>
+                    <p class="ranking-detalle__etiqueta">Resultados oficiales</p>
+                    <h3 class="ranking-detalle__titulo" id="ranking-detalle-titulo">Pronósticos del participante</h3>
+                    <p class="ranking-detalle__subtitulo" data-ranking-subtitulo></p>
+                </div>
+                <button type="button" class="ranking-detalle__cerrar" data-ranking-cerrar aria-label="Cerrar detalle">
+                    ×
+                </button>
+            </header>
+            <div class="ranking-detalle__contenido" data-ranking-contenido>
+                <p class="ranking-detalle__cargando">Cargando pronósticos…</p>
+            </div>
+        </section>
+    </div>
 </div>

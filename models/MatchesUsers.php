@@ -54,4 +54,19 @@ class MatchesUsers extends ActiveRecord
         $query = "SELECT * FROM " . static::$tabla . " WHERE {$campo} = '{$valor}'";
         return self::consultarSQL($query);
     }
+
+    public static function porPartidos(array $matchIds): array
+    {
+        $matchIds = array_values(array_filter(array_map('intval', $matchIds), static function ($id) {
+            return $id > 0;
+        }));
+
+        if ($matchIds === []) {
+            return [];
+        }
+
+        $ids = implode(',', $matchIds);
+        $query = "SELECT * FROM " . static::$tabla . " WHERE id_match IN ({$ids})";
+        return self::consultarSQL($query);
+    }
 }

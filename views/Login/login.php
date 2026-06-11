@@ -40,8 +40,21 @@ $assetUrl = $assetUrl ?? app_asset_url();
                 </div>
                 <div class="auth-formulario__campo">
                     <label for="login-password" class="auth-formulario__label">Contraseña</label>
-                    <input type="password" id="login-password" name="password" class="auth-formulario__input" required
-                           placeholder="Tu contraseña" autocomplete="current-password">
+                    <div class="auth-formulario__password">
+                        <input type="password" id="login-password" name="password" class="auth-formulario__input" required
+                               placeholder="Tu contraseña" autocomplete="current-password">
+                        <button
+                            type="button"
+                            class="auth-formulario__toggle-password"
+                            data-toggle-password
+                            aria-label="Mostrar contraseña"
+                            aria-pressed="false"
+                            aria-controls="login-password"
+                        >
+                            <span class="auth-formulario__toggle-password-ico" aria-hidden="true">👁</span>
+                            <span class="auth-formulario__toggle-password-texto" data-toggle-texto>Ver</span>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn--principal auth-formulario__btn">Entrar</button>
             </form>

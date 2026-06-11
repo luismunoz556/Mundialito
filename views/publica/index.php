@@ -98,7 +98,7 @@ $wcGrupo = static function (?string $group): string {
                 <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/Mundialito_New.webp" alt="" class="portada-header__logo-img">
                 <span class="portada-header__logo-texto">Mundialito</span>
             </a>
-            <div class = "contenedor_enlaces">   
+            <div class="contenedor_enlaces">
                 <a href="#grupos" class="portada-header__btn btn_enlaces">Grupos</a>
                 <a href="<?php echo htmlspecialchars($baseUrl); ?>/lista" class="portada-header__btn btn_enlaces">Lista Participantes</a>
                 <a href="<?php echo htmlspecialchars($baseUrl); ?>/login" class="portada-header__btn btn_enlaces">Iniciar sesión</a>
@@ -109,7 +109,7 @@ $wcGrupo = static function (?string $group): string {
     <section class="portada-hero">
         <div class="portada-hero__fondo" role="presentation" aria-hidden="true"></div>
         <div class="portada-hero__overlay"></div>
-      
+
         <div class="portada-hero__contenido contenedor-principal">
             <p class="portada-hero__etiqueta">Torneo de pronósticos</p>
             <h1 class="portada-hero__titulo">Copa Mundial FIFA 2026</h1>
@@ -130,8 +130,8 @@ $wcGrupo = static function (?string $group): string {
             <div class="portada-reglas__bloque portada-reglas__bloque--puntos">
                 <h3 class="portada-reglas__subtitulo">Puntuación</h3>
                 <ul class="portada-reglas__lista">
-                    <li><span class="portada-reglas__puntos">5 puntos</span> por acertar el resultado del partido (ganador o empate).</li>
-                    <li><span class="portada-reglas__puntos">10 puntos</span> por acertar el marcador exacto.</li>
+                    <li><span class="portada-reglas__puntos">⚽ 5 puntos</span> por acertar el resultado del partido (ganador o empate).</li>
+                    <li><span class="portada-reglas__puntos">⚽ 10 puntos</span> por acertar el marcador exacto.</li>
                 </ul>
             </div>
             <div class="portada-reglas__bloque portada-reglas__bloque--destacado">
@@ -148,149 +148,173 @@ $wcGrupo = static function (?string $group): string {
 
     <section class="portada-api-prueba contenedor-principal" id="proximo-partido" aria-labelledby="portada-proximo-partido-titulo">
         <h2 id="portada-proximo-partido-titulo" class="portada-api-prueba__titulo">Próximo partido</h2>
-      <!--  <p class="portada-api-prueba__origen">
-            Información en vivo desde
-            <a href="https://api.football-data.org/v4/matches" target="_blank" rel="noopener noreferrer">
-                football-data.org
-            </a>
-        </p> -->
+
 
         <?php if (!empty($wcApi['error'])) : ?>
-        <div class="portada-api-prueba__alerta" role="alert">
-            <?php echo htmlspecialchars((string) $wcApi['error']); ?>
-        </div>
-        <?php elseif ($wcMatch === null || $wcHome === [] || $wcAway === []) : ?>
-        <div class="portada-api-prueba__alerta" role="alert">No se recibieron datos del partido.</div>
-        <?php else : ?>
-        <div class="portada-api-prueba__resumen">
-            <?php if (!empty($wcCompetition['emblem'])) : ?>
-            <img
-                src="<?php echo htmlspecialchars((string) $wcCompetition['emblem']); ?>"
-                alt="<?php echo htmlspecialchars((string) ($wcCompetition['name'] ?? 'Competición')); ?>"
-                class="portada-api-prueba__emblem"
-                width="72"
-                height="72"
-                loading="lazy"
-            >
-            <?php endif; ?>
-            <div class="portada-api-prueba__resumen-texto">
-                <h3 class="portada-api-prueba__competicion">
-                    <?php echo htmlspecialchars((string) ($wcCompetition['name'] ?? 'Copa Mundial')); ?>
-                    <?php if (!empty($wcCompetition['code'])) : ?>
-                    <span class="portada-api-prueba__codigo">(<?php echo htmlspecialchars((string) $wcCompetition['code']); ?>)</span>
-                    <?php endif; ?>
-                </h3>
-                <p class="portada-api-prueba__meta">
-                    <?php if (!empty($wcMatch['matchday'])) : ?>
-                    Jornada <strong><?php echo (int) $wcMatch['matchday']; ?></strong>
-                    <?php endif; ?>
-                    <?php if (!empty($wcMatch['stage'])) : ?>
-                    · <?php echo htmlspecialchars($wcFase((string) $wcMatch['stage'])); ?>
-                    <?php endif; ?>
-                    <?php if (!empty($wcMatch['group'])) : ?>
-                    · <?php echo htmlspecialchars($wcGrupo((string) $wcMatch['group'])); ?>
-                    <?php endif; ?>
-                </p>
-                <?php if (!empty($wcSeason['startDate']) || !empty($wcSeason['endDate'])) : ?>
-             <!--   <p class="portada-api-prueba__meta">
-                    Temporada <?php echo htmlspecialchars((string) ($wcSeason['startDate'] ?? '')); ?>
-                    — <?php echo htmlspecialchars((string) ($wcSeason['endDate'] ?? '')); ?>
-                </p> -->
-                <?php endif; ?>
+            <div class="portada-api-prueba__alerta" role="alert">
+                <?php echo htmlspecialchars((string) $wcApi['error']); ?>
             </div>
-        </div>
-
-        <div class="portada-api-prueba__lista">
-            <article class="portada-api-prueba__partido">
-                <header class="portada-api-prueba__partido-cabecera">
-                    <div class="portada-api-prueba__partido-meta">
-                     <!--   <span class="portada-api-prueba__fecha"><?php echo htmlspecialchars($wcFormatearFecha($wcMatch['utcDate'] ?? null)); ?></span> -->
-                        <?php if (!empty($wcMatch['status'])) : ?>
-                        <span class="portada-api-prueba__estado"><?php echo htmlspecialchars($wcEstado((string) $wcMatch['status'])); ?></span>
-                        <?php endif; ?>
-                        <?php if (!empty($wcMatch['minute'])) : ?>
-                        <span class="portada-api-prueba__estado"><?php echo (int) $wcMatch['minute']; ?>'</span>
-                        <?php endif; ?>
-                    </div>
-                    <?php if (!empty($wcArea['flag'])) : ?>
+        <?php elseif ($wcMatch === null || $wcHome === [] || $wcAway === []) : ?>
+            <div class="portada-api-prueba__alerta" role="alert">No se recibieron datos del partido.</div>
+        <?php else : ?>
+            <div class="portada-api-prueba__resumen">
+                <?php if (!empty($wcCompetition['emblem'])) : ?>
                     <img
-                        src="<?php echo htmlspecialchars((string) $wcArea['flag']); ?>"
-                        alt="<?php echo htmlspecialchars((string) ($wcArea['name'] ?? 'Área')); ?>"
-                        class="portada-api-prueba__bandera"
-                        width="28"
-                        height="28"
-                        loading="lazy"
-                    >
+                        src="<?php echo htmlspecialchars((string) $wcCompetition['emblem']); ?>"
+                        alt="<?php echo htmlspecialchars((string) ($wcCompetition['name'] ?? 'Competición')); ?>"
+                        class="portada-api-prueba__emblem"
+                        width="72"
+                        height="72"
+                        loading="lazy">
+                <?php endif; ?>
+                <div class="portada-api-prueba__resumen-texto">
+                    <h3 class="portada-api-prueba__competicion">
+                        <?php echo htmlspecialchars((string) ($wcCompetition['name'] ?? 'Copa Mundial')); ?>
+                        <?php if (!empty($wcCompetition['code'])) : ?>
+                            <span class="portada-api-prueba__codigo">(<?php echo htmlspecialchars((string) $wcCompetition['code']); ?>)</span>
+                        <?php endif; ?>
+                    </h3>
+                    <p class="portada-api-prueba__meta">
+                        <?php if (!empty($wcMatch['matchday'])) : ?>
+                            Jornada <strong><?php echo (int) $wcMatch['matchday']; ?></strong>
+                        <?php endif; ?>
+                        <?php if (!empty($wcMatch['stage'])) : ?>
+                            · <?php echo htmlspecialchars($wcFase((string) $wcMatch['stage'])); ?>
+                        <?php endif; ?>
+                        <?php if (!empty($wcMatch['group'])) : ?>
+                            · <?php echo htmlspecialchars($wcGrupo((string) $wcMatch['group'])); ?>
+                        <?php endif; ?>
+                    </p>
+                    <?php if (!empty($wcSeason['startDate']) || !empty($wcSeason['endDate'])) : ?>
                     <?php endif; ?>
-                </header>
-
-                <div class="portada-api-prueba__enfrentamiento">
-                    <div class="portada-api-prueba__equipo portada-api-prueba__equipo--local">
-                        <?php if (!empty($wcHome['crest'])) : ?>
-                        <img
-                            src="<?php echo htmlspecialchars((string) $wcHome['crest']); ?>"
-                            alt=""
-                            class="portada-api-prueba__crest"
-                            width="56"
-                            height="56"
-                            loading="lazy"
-                        >
-                        <?php endif; ?>
-                        <span class="portada-api-prueba__nombre"><?php echo htmlspecialchars((string) ($wcHome['name'] ?? 'Local')); ?></span>
-                        <?php if (!empty($wcHome['tla'])) : ?>
-                        <span class="portada-api-prueba__tla"><?php echo htmlspecialchars((string) $wcHome['tla']); ?></span>
-                        <?php endif; ?>
-                    </div>
-
-                    <div class="portada-api-prueba__marcador" aria-label="Marcador">
-                        <?php echo htmlspecialchars($wcMarcador($wcMatch)); ?>
-                    </div>
-
-                    <div class="portada-api-prueba__equipo portada-api-prueba__equipo--visitante">
-                        <?php if (!empty($wcAway['crest'])) : ?>
-                        <img
-                            src="<?php echo htmlspecialchars((string) $wcAway['crest']); ?>"
-                            alt=""
-                            class="portada-api-prueba__crest"
-                            width="56"
-                            height="56"
-                            loading="lazy"
-                        >
-                        <?php endif; ?>
-                        <span class="portada-api-prueba__nombre"><?php echo htmlspecialchars((string) ($wcAway['name'] ?? 'Visitante')); ?></span>
-                        <?php if (!empty($wcAway['tla'])) : ?>
-                        <span class="portada-api-prueba__tla"><?php echo htmlspecialchars((string) $wcAway['tla']); ?></span>
-                        <?php endif; ?>
-                    </div>
                 </div>
+            </div>
 
-                <dl class="portada-api-prueba__detalles">
-                    <?php if (!empty($wcMatch['venue'])) : ?>
-                    <div><dt>Sede</dt><dd><?php echo htmlspecialchars((string) $wcMatch['venue']); ?></dd></div>
-                    <?php endif; ?>
-                    <?php if (!empty($wcMatch['matchday'])) : ?>
-                    <div><dt>Jornada</dt><dd><?php echo (int) $wcMatch['matchday']; ?></dd></div>
-                    <?php endif; ?>
-                    <?php if (!empty($wcMatch['stage'])) : ?>
-                    <div><dt>Fase</dt><dd><?php echo htmlspecialchars($wcFase((string) $wcMatch['stage'])); ?></dd></div>
-                    <?php endif; ?>
-                    <?php if (!empty($wcMatch['group'])) : ?>
-                    <div><dt>Grupo</dt><dd><?php echo htmlspecialchars($wcGrupo((string) $wcMatch['group'])); ?></dd></div>
-                    <?php endif; ?>
-                    <?php if (isset($wcMatch['attendance']) && $wcMatch['attendance'] !== null) : ?>
-                    <div><dt>Asistencia</dt><dd><?php echo number_format((int) $wcMatch['attendance']); ?></dd></div>
-                    <?php endif; ?>
-                    <?php if (!empty($wcMatch['lastUpdated'])) : ?>
-                    <div><dt>Actualizado</dt><dd><?php echo htmlspecialchars($wcFormatearFecha((string) $wcMatch['lastUpdated'])); ?></dd></div>
-                    <?php endif; ?>
-                </dl>
-                <!--
+            <div class="portada-api-prueba__lista">
+                <article class="portada-api-prueba__partido">
+                    <header class="portada-api-prueba__partido-cabecera">
+                        <div class="portada-api-prueba__partido-meta">
+                            <?php if (!empty($wcMatch['status'])) : ?>
+                                <span class="portada-api-prueba__estado"><?php echo htmlspecialchars($wcEstado((string) $wcMatch['status'])); ?></span>
+                            <?php endif; ?>
+                            <?php if (!empty($wcMatch['minute'])) : ?>
+                                <span class="portada-api-prueba__estado"><?php echo (int) $wcMatch['minute']; ?>'</span>
+                            <?php endif; ?>
+                        </div>
+                        <?php if (!empty($wcArea['flag'])) : ?>
+                            <img
+                                src="<?php echo htmlspecialchars((string) $wcArea['flag']); ?>"
+                                alt="<?php echo htmlspecialchars((string) ($wcArea['name'] ?? 'Área')); ?>"
+                                class="portada-api-prueba__bandera"
+                                width="28"
+                                height="28"
+                                loading="lazy">
+                        <?php endif; ?>
+                    </header>
+
+                    <div class="portada-api-prueba__enfrentamiento">
+                        <div class="portada-api-prueba__equipo portada-api-prueba__equipo--local">
+                            <?php if (!empty($wcHome['crest'])) : ?>
+                                <img
+                                    src="<?php echo htmlspecialchars((string) $wcHome['crest']); ?>"
+                                    alt=""
+                                    class="portada-api-prueba__crest"
+                                    width="56"
+                                    height="56"
+                                    loading="lazy">
+                            <?php endif; ?>
+                            <span class="portada-api-prueba__nombre"><?php echo htmlspecialchars((string) ($wcHome['name'] ?? 'Local')); ?></span>
+                            <?php if (!empty($wcHome['tla'])) : ?>
+                                <span class="portada-api-prueba__tla"><?php echo htmlspecialchars((string) $wcHome['tla']); ?></span>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="portada-api-prueba__marcador" aria-label="Marcador">
+                            <?php echo htmlspecialchars($wcMarcador($wcMatch)); ?>
+                        </div>
+
+                        <div class="portada-api-prueba__equipo portada-api-prueba__equipo--visitante">
+                            <?php if (!empty($wcAway['crest'])) : ?>
+                                <img
+                                    src="<?php echo htmlspecialchars((string) $wcAway['crest']); ?>"
+                                    alt=""
+                                    class="portada-api-prueba__crest"
+                                    width="56"
+                                    height="56"
+                                    loading="lazy">
+                            <?php endif; ?>
+                            <span class="portada-api-prueba__nombre"><?php echo htmlspecialchars((string) ($wcAway['name'] ?? 'Visitante')); ?></span>
+                            <?php if (!empty($wcAway['tla'])) : ?>
+                                <span class="portada-api-prueba__tla"><?php echo htmlspecialchars((string) $wcAway['tla']); ?></span>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <dl class="portada-api-prueba__detalles">
+                        <?php if (!empty($wcMatch['venue'])) : ?>
+                            <div>
+                                <dt>Sede</dt>
+                                <dd><?php echo htmlspecialchars((string) $wcMatch['venue']); ?></dd>
+                            </div>
+                        <?php endif; ?>
+                        <?php if (!empty($wcMatch['matchday'])) : ?>
+                            <div>
+                                <dt>Jornada</dt>
+                                <dd><?php echo (int) $wcMatch['matchday']; ?></dd>
+                            </div>
+                        <?php endif; ?>
+                        <?php if (!empty($wcMatch['stage'])) : ?>
+                            <div>
+                                <dt>Fase</dt>
+                                <dd><?php echo htmlspecialchars($wcFase((string) $wcMatch['stage'])); ?></dd>
+                            </div>
+                        <?php endif; ?>
+                        <?php if (!empty($wcMatch['group'])) : ?>
+                            <div>
+                                <dt>Grupo</dt>
+                                <dd><?php echo htmlspecialchars($wcGrupo((string) $wcMatch['group'])); ?></dd>
+                            </div>
+                        <?php endif; ?>
+                        <?php if (isset($wcMatch['attendance']) && $wcMatch['attendance'] !== null) : ?>
+                            <div>
+                                <dt>Asistencia</dt>
+                                <dd><?php echo number_format((int) $wcMatch['attendance']); ?></dd>
+                            </div>
+                        <?php endif; ?>
+                        <?php if (!empty($wcMatch['lastUpdated'])) : ?>
+                            <div>
+                                <dt>Actualizado</dt>
+                                <dd><?php echo htmlspecialchars($wcFormatearFecha((string) $wcMatch['lastUpdated'])); ?></dd>
+                            </div>
+                        <?php endif; ?>
+                        <?php
+                        $wcArbitroPrincipal = null;
+                        foreach ($wcMatch['referees'] ?? [] as $wcReferee) {
+                            if (is_array($wcReferee) && ($wcReferee['type'] ?? '') === 'REFEREE') {
+                                $wcArbitroPrincipal = $wcReferee;
+                                break;
+                            }
+                        }
+                        ?>
+                        <?php if ($wcArbitroPrincipal !== null) : ?>
+                            <div>
+                                <dt>Árbitro principal</dt>
+                                <dd>
+                                    <?php echo htmlspecialchars((string) ($wcArbitroPrincipal['name'] ?? '—')); ?>
+                                    <?php if (!empty($wcArbitroPrincipal['nationality'])) : ?>
+                                        (<?php echo htmlspecialchars((string) $wcArbitroPrincipal['nationality']); ?>)
+                                    <?php endif; ?>
+                                </dd>
+                            </div>
+                        <?php endif; ?>    
+                    </dl>
+                    <!--
                 <details class="portada-api-prueba__json">
                     <summary>Ver JSON del partido</summary>
                     <pre><?php echo htmlspecialchars(json_encode($wcMatch, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}'); ?></pre>
                 </details> -->
-            </article>
-        </div>
+                </article>
+            </div>
         <?php endif; ?>
     </section>
 
@@ -299,18 +323,18 @@ $wcGrupo = static function (?string $group): string {
         <div class="portada-escudos__marquee" aria-hidden="true">
             <div class="portada-escudos__marquee-inner">
                 <?php foreach (array_merge($escudos, $escudos) as $e) : ?>
-                <div class="portada-escudos__marquee-item">
-                    <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/<?php echo htmlspecialchars($e['file']); ?>.webp" alt="" width="56" height="56" loading="lazy" class="portada-escudos__img">
-                </div>
+                    <div class="portada-escudos__marquee-item">
+                        <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/<?php echo htmlspecialchars($e['file']); ?>.webp" alt="" width="56" height="56" loading="lazy" class="portada-escudos__img">
+                    </div>
                 <?php endforeach; ?>
             </div>
         </div>
         <div class="portada-escudos__grid contenedor-principal">
             <?php foreach ($escudos as $e) : ?>
-            <div class="portada-escudos__item" title="<?php echo htmlspecialchars($e['nombre']); ?>">
-                <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/<?php echo htmlspecialchars($e['file']); ?>.webp" alt="<?php echo htmlspecialchars($e['nombre']); ?>" width="64" height="64" loading="lazy" class="portada-escudos__img">
-                <span class="portada-escudos__nombre"><?php echo htmlspecialchars($e['nombre']); ?></span>
-            </div>
+                <div class="portada-escudos__item" title="<?php echo htmlspecialchars($e['nombre']); ?>">
+                    <img src="<?php echo htmlspecialchars($assetUrl); ?>/build/img/<?php echo htmlspecialchars($e['file']); ?>.webp" alt="<?php echo htmlspecialchars($e['nombre']); ?>" width="64" height="64" loading="lazy" class="portada-escudos__img">
+                    <span class="portada-escudos__nombre"><?php echo htmlspecialchars($e['nombre']); ?></span>
+                </div>
             <?php endforeach; ?>
         </div>
     </section>

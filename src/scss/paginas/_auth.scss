@@ -237,6 +237,10 @@
   color: v.$blancoSuave;
 }
 
+.auth-formulario__password {
+  position: relative;
+}
+
 .auth-formulario__input {
   width: 100%;
   padding: 1rem 1.2rem;
@@ -258,6 +262,56 @@
     border-color: v.$azul;
     background: rgba(v.$blanco, 0.1);
   }
+}
+
+.auth-formulario__password .auth-formulario__input {
+  padding-right: 5.5rem;
+}
+
+.auth-formulario__toggle-password {
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: rgba(v.$blanco, 0.08);
+  color: v.$blancoSuave;
+  font-size: 1.1rem;
+  font-family: v.$fuente_principal;
+  font-weight: v.$bold;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover {
+    background: rgba(v.$blanco, 0.14);
+    color: v.$blanco;
+  }
+
+  &:focus-visible {
+    outline: 2px solid v.$azul;
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed='true'] {
+    color: v.$azul;
+  }
+}
+
+.auth-formulario__toggle-password-ico {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: v.$negro;
+}
+
+.auth-formulario__toggle-password-texto {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: v.$negro;
 }
 
 .auth-formulario__btn {

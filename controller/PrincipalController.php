@@ -42,5 +42,42 @@ class PrincipalController {
             'participantes' => $participantes
         ]);
     }
+
+    public static function ranking_detalle_usuario(Router $router): void
+    {
+        header('Content-Type: application/json; charset=UTF-8');
+
+        $idUser = (int) ($_GET['id_user'] ?? 0);
+        if ($idUser <= 0) {
+            http_response_code(400);
+            echo json_encode([
+                'ok' => false,
+                'mensaje' => 'Usuario inválido.',
+            ]);
+            return;
+        }
+
+        echo json_encode(PointsUsers::detalleJornadaUsuario($idUser));
+    }
+
+    public static function equipos(Router $router) {
+        $slug = trim(app_current_path(), '/');
+        if ($slug === '') {
+            app_redirect('/');
+            return;
+        }
+
+        $vista = 'publica/equipos/' . $slug;
+        $archivo = __DIR__ . '/../views/' . $vista . '.php';
+        if (!is_file($archivo)) {
+            http_response_code(404);
+            echo 'Selección no encontrada';
+            return;
+        }
+
+        $router->render($vista, [
+            'equipoSlug' => $slug,
+        ]);
+    }
 }
 

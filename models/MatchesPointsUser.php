@@ -21,6 +21,37 @@ class MatchesPointsUser extends ActiveRecord
         $this->points = $args['points'] ?? null;
     }
 
+    public static function tieneResultadoOficial($partido): bool
+    {
+        if (!$partido) {
+            return false;
+        }
+
+        $local = $partido->mar_Lo;
+        $visitante = $partido->mar_V;
+
+        return $local !== null && $local !== '' && $visitante !== null && $visitante !== '';
+    }
+
+    public static function calcularPuntosPronostico($partido, $pronostico): ?int
+    {
+        if (!self::tieneResultadoOficial($partido)) {
+            return null;
+        }
+
+        $marLo = (int) $partido->mar_Lo;
+        $marVi = (int) $partido->mar_V;
+        $pronLo = (int) $pronostico->marcador_local;
+        $pronVi = (int) $pronostico->marcador_visitante;
+
+        $puntos = self::validarResultado($marLo, $marVi, $pronLo, $pronVi);
+        if ($pronLo === $marLo && $pronVi === $marVi) {
+            $puntos += 5;
+        }
+
+        return $puntos;
+    }
+
     public static function validarResultado($marLocal, $marVisitante, $pronosticoLocal, $pronosticoVisitante) :int {
         $ganoLocal = $marLocal > $marVisitante;
         $ganoVisitante = $marVisitante > $marLocal;
@@ -57,10 +88,17 @@ class MatchesPointsUser extends ActiveRecord
         }
     }
     public static function borrarPuntos($id_user) {
-    
+        $id_user = (int) $id_user;
+        if ($id_user <= 0) {
+            return;
+        }
         $query = "DELETE FROM " . static::$tabla . " WHERE id_user = {$id_user}";
         self::$db->query($query);
-        $query = "ALTER TABLE " . static::$tabla . " AUTO_INCREMENT = 1";
+    }
+
+    public static function borrarTodos(): void
+    {
+        $query = "DELETE FROM " . static::$tabla;
         self::$db->query($query);
     }
 
@@ -105,6 +143,105 @@ class MatchesPointsUser extends ActiveRecord
         return $mapa;
     }
 
+    private static function ordenFechaPartido($partido): string
+    {
+        $jornada = str_pad((string) (int) ($partido->jornada ?? 0), 10, '0', STR_PAD_LEFT);
+        $hora = (string) ($partido->hra_partido ?? '');
+
+        return $jornada . '_' . $hora . '_' . str_pad((string) (int) ($partido->id ?? 0), 10, '0', STR_PAD_LEFT);
+    }
+
+    public static function calcularResumenEnVivoPorUsuarios(): array
+    {
+        $partidosPorId = [];
+        foreach (Matches::conResultadoOficial() as $partido) {
+            $partidosPorId[(int) $partido->id] = $partido;
+        }
+
+        if ($partidosPorId === []) {
+            return [];
+        }
+
+        $pronosticos = MatchesUsers::porPartidos(array_keys($partidosPorId));
+        $mapa = [];
+        $ultimoPartidoPorUsuario = [];
+
+        foreach ($pronosticos as $pronostico) {
+            $idUser = (int) $pronostico->id_user;
+            $idPartido = (int) $pronostico->id_match;
+            $partido = $partidosPorId[$idPartido] ?? null;
+            if (!$partido) {
+                continue;
+            }
+
+            $puntos = self::calcularPuntosPronostico($partido, $pronostico);
+            if ($puntos === null) {
+                continue;
+            }
+
+            if (!isset($mapa[$idUser])) {
+                $mapa[$idUser] = [
+                    'puntos' => 0,
+                    'aciertos' => 0,
+                    'total' => 0,
+                    'ultimo' => null,
+                ];
+            }
+
+            $mapa[$idUser]['puntos'] += $puntos;
+            $mapa[$idUser]['total']++;
+
+            if ($puntos > 0) {
+                $mapa[$idUser]['aciertos']++;
+                $orden = self::ordenFechaPartido($partido);
+                if (
+                    !isset($ultimoPartidoPorUsuario[$idUser])
+                    || $orden > $ultimoPartidoPorUsuario[$idUser]['orden']
+                ) {
+                    $ultimoPartidoPorUsuario[$idUser] = [
+                        'orden' => $orden,
+                        'partido' => $partido,
+                        'puntos' => $puntos,
+                    ];
+                }
+            }
+        }
+
+        if ($ultimoPartidoPorUsuario === []) {
+            return $mapa;
+        }
+
+        $idsEquipos = [];
+        foreach ($ultimoPartidoPorUsuario as $item) {
+            $partido = $item['partido'];
+            $idsEquipos[] = (int) $partido->id_eqL;
+            $idsEquipos[] = (int) $partido->id_eqV;
+        }
+
+        $equiposPorId = [];
+        foreach (Equipos::porIds(array_values(array_unique($idsEquipos))) as $equipo) {
+            $equiposPorId[(int) $equipo->id] = $equipo;
+        }
+
+        foreach ($ultimoPartidoPorUsuario as $idUser => $item) {
+            $partido = $item['partido'];
+            $equipoLocal = $equiposPorId[(int) $partido->id_eqL] ?? null;
+            $equipoVisitante = $equiposPorId[(int) $partido->id_eqV] ?? null;
+
+            $mapa[$idUser]['ultimo'] = [
+                'local' => $equipoLocal->nombre ?? 'Local',
+                'visitante' => $equipoVisitante->nombre ?? 'Visitante',
+                'mar_l' => (int) $partido->mar_Lo,
+                'mar_v' => (int) $partido->mar_V,
+                'puntos' => (int) $item['puntos'],
+                'fecha' => $partido->hra_partido,
+                'jornada' => $partido->jornada,
+            ];
+        }
+
+        return $mapa;
+    }
+
     public static function ultimosAciertosPorUsuarios(): array
     {
         $query = "SELECT 
@@ -120,7 +257,7 @@ class MatchesPointsUser extends ActiveRecord
                   INNER JOIN equipos el ON el.id = m.id_eqL
                   INNER JOIN equipos ev ON ev.id = m.id_eqV
                   WHERE mpu.points > 0
-                  ORDER BY m.hra_partido DESC, mpu.id DESC";
+                  ORDER BY CAST(m.jornada AS UNSIGNED) DESC, m.jornada DESC, m.hra_partido DESC, mpu.id DESC";
 
         $resultado = self::$db->query($query);
         $mapa = [];
