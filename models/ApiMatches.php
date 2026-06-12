@@ -1,6 +1,8 @@
 <?php
 
 namespace Model;
+
+use LuisMunoz\Mundialito\Config\FootballData;
 use LuisMunoz\Mundialito\Service\FootballDataClient;
 
 class ApiMatches extends ActiveRecord {
@@ -15,7 +17,7 @@ class ApiMatches extends ActiveRecord {
     public $estado;
 
     private const MINUTOS_ACTUALIZACION_MEDIO_TIEMPO = 50;
-    private const MINUTOS_ACTUALIZACION_TIEMPO_FINAL = 50;
+    private const MINUTOS_ACTUALIZACION_TIEMPO_FINAL = 70;
 
     public function __construct($args = [])
     {
@@ -31,19 +33,66 @@ class ApiMatches extends ActiveRecord {
 
     public static function buscarPorIdApi(int $idApi, Matches $partido): ?array
     {
+        $inicioTotal = microtime(true);
+        $idMatch = (int) ($partido->id ?? 0);
         $registro = self::registroPorIdApi($idApi);
         $ahora = new \DateTimeImmutable('now', self::zonaHorariaColombia());
+
         if ($registro !== null && !self::debeConsultarApi($registro, $partido, $ahora)) {
             $datos = self::decodificarResponse($registro->response);
             if ($datos !== null) {
+                self::logEvento('origen=cache_db', $idApi, $idMatch, $inicioTotal, [
+                    'motivo' => 'vigente_en_api_matches',
+                ]);
                 return $datos;
             }
+
+            self::logEvento('origen=cache_db_invalida', $idApi, $idMatch, $inicioTotal, [
+                'motivo' => 'json_invalido_en_api_matches',
+            ]);
+        } elseif ($registro === null) {
+            self::logEvento('decision=consultar_api', $idApi, $idMatch, $inicioTotal, [
+                'motivo' => 'sin_registro_en_api_matches',
+            ]);
+        } else {
+            self::logEvento('decision=consultar_api', $idApi, $idMatch, $inicioTotal, [
+                'motivo' => 'reglas_actualizacion',
+            ]);
         }
 
-        $client = new FootballDataClient();
-        $datos = $client->worldCupMatchesforIdMatch($idApi);
-        self::guardarDatosApi($registro, $idApi, $partido, $datos, $ahora);
-        return $datos;
+        try {
+            $inicioApi = microtime(true);
+            $client = new FootballDataClient(
+                null,
+                FootballData::requestTimeoutSeconds()
+            );
+            $datos = $client->worldCupMatchesforIdMatch($idApi);
+            self::logEvento('origen=api_externa', $idApi, $idMatch, $inicioApi, [
+                'ok' => '1',
+            ]);
+            self::guardarDatosApi($registro, $idApi, $partido, $datos, $ahora);
+            self::logEvento('origen=api_externa_guardada', $idApi, $idMatch, $inicioTotal, [
+                'ok' => '1',
+            ]);
+            return $datos;
+        } catch (\Throwable $e) {
+            self::logEvento('origen=api_externa_fallo', $idApi, $idMatch, $inicioTotal, [
+                'ok' => '0',
+                'error' => $e->getMessage(),
+            ]);
+
+            if ($registro !== null) {
+                $datos = self::decodificarResponse($registro->response);
+                if ($datos !== null) {
+                    self::logEvento('origen=cache_db_stale', $idApi, $idMatch, $inicioTotal, [
+                        'motivo' => 'fallback_por_fallo_api',
+                    ]);
+                    return $datos;
+                }
+            }
+
+            return null;
+        }
     }
 
     private static function registroPorIdApi(int $idApi): ?self
@@ -175,6 +224,39 @@ class ApiMatches extends ActiveRecord {
     private static function zonaHorariaColombia(): \DateTimeZone
     {
         return new \DateTimeZone('America/Bogota');
+    }
+
+   
+    private static function logEvento(
+        string $evento,
+        int $idApi,
+        int $idMatch,
+        float $inicio,
+        array $contexto = []
+    ): void {
+        if (!FootballData::apiMatchesLogEnabled()) {
+            return;
+        }
+
+        $duracionMs = (int) round((microtime(true) - $inicio) * 1000);
+        $partes = [
+            date('Y-m-d H:i:s'),
+            $evento,
+            'id_api=' . $idApi,
+            'id_match=' . $idMatch,
+            'duracion_ms=' . $duracionMs,
+        ];
+
+        foreach ($contexto as $clave => $valor) {
+            $partes[] = $clave . '=' . str_replace(["\r", "\n"], ' ', (string) $valor);
+        }
+
+        $dir = dirname(__DIR__) . '/storage/logs';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+
+        @file_put_contents($dir . '/api_matches.log', implode(' ', $partes) . PHP_EOL, FILE_APPEND | LOCK_EX);
     }
 
 }

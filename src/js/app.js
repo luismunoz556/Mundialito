@@ -317,20 +317,38 @@ function formatearMarcador(valor) {
 
 function renderizarDetalleRanking(data) {
     const partidos = (Array.isArray(data.partidos) ? data.partidos : [])
-        .filter((partido) => partido.resultado_oficial);
+        .filter((partido) => partido.plazo_cerrado);
 
     if (!partidos.length) {
-        return '<p class="ranking-detalle__vacio">Este participante no tiene pronósticos con resultado oficial marcado.</p>';
+        return '<p class="ranking-detalle__vacio">Este participante no tiene pronósticos con plazo cerrado.</p>';
     }
 
     const items = partidos.map((partido) => {
         const pronostico = `${formatearMarcador(partido.pronostico_local)} - ${formatearMarcador(partido.pronostico_visitante)}`;
-        const oficial = `${partido.resultado_local} - ${partido.resultado_visitante}`;
-        const puntos = `${partido.puntos ?? 0} pts`;
+        const tieneOficial = Boolean(partido.resultado_oficial);
+        const oficial = tieneOficial
+            ? `${partido.resultado_local} - ${partido.resultado_visitante}`
+            : 'Pendiente';
+        const claseOficial = tieneOficial ? '' : ' ranking-detalle__bloque-valor--sin';
+        const puntos = tieneOficial
+            ? `${partido.puntos ?? 0} pts`
+            : 'Pendiente';
+        const clasePuntos = tieneOficial
+            ? ' ranking-detalle__bloque-valor--puntos'
+            : ' ranking-detalle__bloque-valor--sin';
+
+        const metaPartes = [];
+        if (partido.hora) {
+            metaPartes.push(escaparHtml(partido.hora));
+        }
+        if (partido.fecha_digitacion) {
+            metaPartes.push(`Registrado el ${escaparHtml(partido.fecha_digitacion)}`);
+        }
+        const meta = metaPartes.join(' · ');
 
         return `
             <article class="ranking-detalle__partido">
-                ${partido.hora ? `<p class="ranking-detalle__partido-meta">${escaparHtml(partido.hora)}</p>` : ''}
+                ${meta ? `<p class="ranking-detalle__partido-meta">${meta}</p>` : ''}
                 <div class="ranking-detalle__partido-fila">
                     <div class="ranking-detalle__equipo">
                         ${renderizarEscudoDetalle(partido.escudo_local, partido.local)}
@@ -343,11 +361,11 @@ function renderizarDetalleRanking(data) {
                         </div>
                         <div class="ranking-detalle__bloque">
                             <span class="ranking-detalle__bloque-label">Oficial</span>
-                            <span class="ranking-detalle__bloque-valor">${oficial}</span>
+                            <span class="ranking-detalle__bloque-valor${claseOficial}">${oficial}</span>
                         </div>
                         <div class="ranking-detalle__bloque">
                             <span class="ranking-detalle__bloque-label">Puntos</span>
-                            <span class="ranking-detalle__bloque-valor ranking-detalle__bloque-valor--puntos">${puntos}</span>
+                            <span class="ranking-detalle__bloque-valor${clasePuntos}">${puntos}</span>
                         </div>
                     </div>
                     <div class="ranking-detalle__equipo">
@@ -359,11 +377,16 @@ function renderizarDetalleRanking(data) {
         `;
     }).join('');
 
-    const totalPuntos = partidos.reduce((suma, partido) => suma + Number(partido.puntos ?? 0), 0);
+    const partidosConPuntos = partidos.filter((partido) => partido.resultado_oficial);
+    const totalPuntos = partidosConPuntos.reduce((suma, partido) => suma + Number(partido.puntos ?? 0), 0);
+    const pendientes = partidos.length - partidosConPuntos.length;
+    const resumenTotal = pendientes > 0
+        ? `Puntos confirmados: <strong>${totalPuntos} pts</strong> · ${pendientes} partido(s) sin resultado oficial`
+        : `Total mostrado: <strong>${totalPuntos} pts</strong>`;
 
     return `
         <div class="ranking-detalle__resumen">
-            <p class="ranking-detalle__total">Total mostrado: <strong>${totalPuntos} pts</strong></p>
+            <p class="ranking-detalle__total">${resumenTotal}</p>
         </div>
         <div class="ranking-detalle__lista">${items}</div>
     `;
@@ -406,8 +429,8 @@ function abrirDetalleRanking(modal, fila, apiUrl, contenido, titulo, subtitulo) 
     if (subtitulo) {
         const jornada = modal.closest('.ranking-fantasy')?.dataset.jornadaActual;
         subtitulo.textContent = jornada
-            ? `Jornada ${jornada} · solo resultados oficiales`
-            : 'Solo resultados oficiales';
+            ? `Jornada ${jornada} · plazo de pronósticos cerrado`
+            : 'Plazo de pronósticos cerrado';
     }
 
     if (contenido) {
@@ -453,9 +476,10 @@ function iniciarDetalleRanking() {
     const titulo = modal?.querySelector('#ranking-detalle-titulo');
     const subtitulo = modal?.querySelector('[data-ranking-subtitulo]');
     const apiUrl = contenedor.dataset.rankingApi;
+    const detalleHabilitado = contenedor.dataset.rankingDetalleHabilitado === '1';
 
     const manejarClicFila = (fila) => {
-        if (!fila) {
+        if (!fila || !detalleHabilitado) {
             return;
         }
         abrirDetalleRanking(modal, fila, apiUrl, contenido, titulo, subtitulo);

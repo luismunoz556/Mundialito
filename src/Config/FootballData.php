@@ -63,4 +63,18 @@ final class FootballData
             $_ENV['FOOTBALL_DATA_CA_BUNDLE'] ?? $_SERVER['FOOTBALL_DATA_CA_BUNDLE'] ?? ''
         ));
     }
+
+    public static function requestTimeoutSeconds(): int
+    {
+        $value = $_ENV['FOOTBALL_DATA_REQUEST_TIMEOUT'] ?? $_SERVER['FOOTBALL_DATA_REQUEST_TIMEOUT'] ?? 5;
+
+        return max(2, min(20, (int) $value));
+    }
+
+    public static function apiMatchesLogEnabled(): bool
+    {
+        $value = $_ENV['API_MATCHES_LOG'] ?? $_SERVER['API_MATCHES_LOG'] ?? 'true';
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
 }

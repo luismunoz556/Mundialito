@@ -6,10 +6,12 @@ $medallas = ['🥇', '🥈', '🥉'];
 $clasesPodio = ['ranking-podio__card--oro', 'ranking-podio__card--plata', 'ranking-podio__card--bronce'];
 $baseUrl = $baseUrl ?? app_base_url();
 $jornadaDisponible = \Model\Matches::jornadaDisponibleActual();
+$detalleHabilitado = $jornadaDisponible !== null;
 ?>
 <div
     class="ranking-fantasy"
     data-ranking-api="<?php echo s($baseUrl); ?>/ranking_detalle_usuario"
+    data-ranking-detalle-habilitado="<?php echo $detalleHabilitado ? '1' : '0'; ?>"
     <?php if ($jornadaDisponible !== null) : ?>
     data-jornada-actual="<?php echo s((string) $jornadaDisponible); ?>"
     <?php endif; ?>
@@ -39,13 +41,19 @@ $jornadaDisponible = \Model\Matches::jornadaDisponibleActual();
     <?php endif; ?>
 
     <?php if (!empty($participantes)) : ?>
-    <p class="ranking-tabla__ayuda">Haz clic en un participante para ver sus pronósticos con resultado oficial marcado.</p>
+    <p class="ranking-tabla__ayuda">
+        <?php if ($detalleHabilitado) : ?>
+        Haz clic en un participante para ver sus pronósticos una vez cerrado el plazo de registro.
+        <?php else : ?>
+        Los pronósticos serán visibles cuando cierre el plazo de registro (1 h antes de cada partido).
+        <?php endif; ?>
+    </p>
     <div class="ranking-tabla__wrap">
         <table class="ranking-tabla">
             <thead>
                 <tr>
                     <th class="ranking-tabla__th ranking-tabla__th--pos" scope="col">#</th>
-                    <th class="ranking-tabla__th ranking-tabla__th--usuario" scope="col">Usuario</th>
+                    <th class="ranking-tabla__th ranking-tabla__th--usuario" scope="col">Participante</th>
                     <th class="ranking-tabla__th ranking-tabla__th--num" scope="col">Pts</th>
                     <th class="ranking-tabla__th ranking-tabla__th--num" scope="col">Aciertos</th>
                     <th class="ranking-tabla__th ranking-tabla__th--efect" scope="col">Efectividad</th>
@@ -63,12 +71,14 @@ $jornadaDisponible = \Model\Matches::jornadaDisponibleActual();
                 $diffLider = (int) ($p['diff_lider'] ?? 0);
                 ?>
                 <tr
-                    class="ranking-tabla__fila ranking-tabla__fila--clic<?php echo $posicion <= 3 ? ' ranking-tabla__fila--top' : ''; ?>"
+                    class="ranking-tabla__fila<?php echo $detalleHabilitado ? ' ranking-tabla__fila--clic' : ''; ?><?php echo $posicion <= 3 ? ' ranking-tabla__fila--top' : ''; ?>"
                     data-user-id="<?php echo (int) ($p['id_user'] ?? 0); ?>"
                     data-user-nombre="<?php echo s($p['nombre'] ?? ''); ?>"
+                    <?php if ($detalleHabilitado) : ?>
                     tabindex="0"
                     role="button"
                     aria-label="Ver pronósticos de <?php echo s($p['nombre'] ?? ''); ?>"
+                    <?php endif; ?>
                 >
                     <td class="ranking-tabla__td ranking-tabla__td--pos"><?php echo $posicion; ?></td>
                     <td class="ranking-tabla__td ranking-tabla__td--usuario">
@@ -115,7 +125,7 @@ $jornadaDisponible = \Model\Matches::jornadaDisponibleActual();
         >
             <header class="ranking-detalle__cabecera">
                 <div>
-                    <p class="ranking-detalle__etiqueta">Resultados oficiales</p>
+                    <p class="ranking-detalle__etiqueta">Pronósticos revelados</p>
                     <h3 class="ranking-detalle__titulo" id="ranking-detalle-titulo">Pronósticos del participante</h3>
                     <p class="ranking-detalle__subtitulo" data-ranking-subtitulo></p>
                 </div>

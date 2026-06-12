@@ -45,6 +45,21 @@ function abreviar_seleccion(string $nombre): string
     return strtoupper(mb_substr($base, 0, 3, 'UTF-8'));
 }
 
+function formatear_fecha_digitacion(?string $fecha): ?string
+{
+    if ($fecha === null || trim($fecha) === '') {
+        return null;
+    }
+
+    try {
+        $dt = new DateTime(trim($fecha), new DateTimeZone('America/Bogota'));
+
+        return $dt->format('d/m/Y H:i');
+    } catch (Exception $e) {
+        return null;
+    }
+}
+
 function formatear_actividad_reciente(?array $ultimo): string
 {
     if ($ultimo === null) {

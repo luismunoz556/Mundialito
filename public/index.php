@@ -8,6 +8,39 @@ if (php_sapi_name() === 'cli-server') {
     }
 }
 
+ini_set('log_errors', '1');
+ini_set('error_log', dirname(__DIR__) . '/php_errors.log');
+error_reporting(E_ALL);
+
+set_exception_handler(function ($e) {
+
+    error_log(
+        '[' . date('Y-m-d H:i:s') . '] ' .
+        get_class($e) .
+        ': ' . $e->getMessage() .
+        ' FILE: ' . $e->getFile() .
+        ' LINE: ' . $e->getLine() .
+        ' URI: ' . ($_SERVER['REQUEST_URI'] ?? 'CLI')
+    );
+});
+
+register_shutdown_function(function () {
+
+    $error = error_get_last();
+
+    if ($error !== null) {
+
+        error_log(
+            '[FATAL ERROR] ' .
+            $error['message'] .
+            ' FILE: ' . $error['file'] .
+            ' LINE: ' . $error['line'] .
+            ' URI: ' . ($_SERVER['REQUEST_URI'] ?? 'CLI') .
+            ' IP: ' . ($_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN')
+        );
+    }
+});
+
 include_once __DIR__ . '/../includes/app.php';
 
 use Controller\LoginController;

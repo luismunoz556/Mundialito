@@ -22,9 +22,13 @@ class PrincipalController {
                 $wcApi['error'] = 'No hay partidos próximos programados.';
             } else {
                 $wcApi['data'] = ApiMatches::buscarPorIdApi((int) $partido->api, $partido);
+                if ($wcApi['data'] === null) {
+                    $wcApi['error'] = 'No se pudo cargar la información del partido en este momento.';
+                }
             }
         } catch (\Throwable $e) {
-            $wcApi['error'] = $e->getMessage();
+            error_log('PrincipalController::index wcApi: ' . $e->getMessage());
+            $wcApi['error'] = 'No se pudo cargar la información del partido en este momento.';
         }
 
         $router->render('publica/index', [

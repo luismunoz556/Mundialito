@@ -90,40 +90,31 @@ class Matches extends ActiveRecord {
 
     public static function jornadaDisponibleActual(): ?string
     {
-        $query = "SELECT m.jornada
-                  FROM matches m
-                  INNER JOIN matches_points_users mpu ON mpu.id_match = m.id
-                  WHERE COALESCE(m.libera, 0) = 1
-                  GROUP BY m.jornada
-                  ORDER BY CAST(m.jornada AS UNSIGNED) DESC, m.jornada DESC
-                  LIMIT 1";
+        $ahora = new \DateTimeImmutable('now', self::zonaHorariaColombia());
+        $jornadas = [];
 
-        $resultado = self::$db->query($query);
-        if ($resultado && ($fila = $resultado->fetch_assoc())) {
-            $jornada = trim((string) ($fila['jornada'] ?? ''));
-            $resultado->free();
+        foreach (self::partidosLiberados() as $partido) {
+            if ($partido->permiteEdicionPronostico($ahora)) {
+                continue;
+            }
+
+            $jornada = trim((string) ($partido->jornada ?? ''));
             if ($jornada !== '') {
-                return $jornada;
+                $jornadas[$jornada] = true;
             }
         }
 
-        $query = "SELECT jornada
-                  FROM matches
-                  WHERE COALESCE(libera, 0) = 1
-                    AND hra_partido IS NOT NULL
-                    AND hra_partido <= NOW()
-                  GROUP BY jornada
-                  ORDER BY CAST(jornada AS UNSIGNED) DESC, jornada DESC
-                  LIMIT 1";
-
-        $resultado = self::$db->query($query);
-        if ($resultado && ($fila = $resultado->fetch_assoc())) {
-            $jornada = trim((string) ($fila['jornada'] ?? ''));
-            $resultado->free();
-            return $jornada !== '' ? $jornada : null;
+        if ($jornadas === []) {
+            return null;
         }
 
-        return null;
+        $lista = array_keys($jornadas);
+        usort($lista, static function ($a, $b) {
+            $cmp = (int) $b <=> (int) $a;
+            return $cmp !== 0 ? $cmp : strcmp($b, $a);
+        });
+
+        return $lista[0];
     }
 
     public static function PartidomasReciente(){

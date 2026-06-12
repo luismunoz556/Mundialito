@@ -10,10 +10,14 @@ use RuntimeException;
 final class FootballDataClient
 {
     private string $cacheDir;
+    private int $timeoutSeconds;
+    private int $connectTimeoutSeconds;
 
-    public function __construct(?string $cacheDir = null)
+    public function __construct(?string $cacheDir = null, ?int $timeoutSeconds = null, ?int $connectTimeoutSeconds = null)
     {
         $this->cacheDir = $cacheDir ?? dirname(__DIR__, 2) . '/storage/cache/football-data';
+        $this->timeoutSeconds = $timeoutSeconds ?? 20;
+        $this->connectTimeoutSeconds = $connectTimeoutSeconds ?? min(3, $this->timeoutSeconds);
     }
 
     /**
@@ -35,18 +39,23 @@ final class FootballDataClient
 
         $cached = $this->readCache($url);
         if ($cached !== null) {
+            $this->logRequest($url, 'archivo', true, 0);
             return $cached;
         }
 
+        $inicio = microtime(true);
         [$status, $raw, $error] = $this->request($url);
+        $duracionMs = (int) round((microtime(true) - $inicio) * 1000);
 
         if ($raw === false || $raw === '') {
+            $this->logRequest($url, 'red', false, $duracionMs, $error !== '' ? $error : 'sin respuesta');
             throw new RuntimeException(
                 'No se pudo conectar con football-data.org.' . ($error !== '' ? ' ' . $error : '')
             );
         }
 
         if ($status >= 400) {
+            $this->logRequest($url, 'http', false, $duracionMs, 'HTTP ' . $status);
             throw new RuntimeException(
                 'football-data.org respondió HTTP ' . $status . ': ' . mb_substr($raw, 0, 300)
             );
@@ -63,6 +72,7 @@ final class FootballDataClient
         }
 
         $this->writeCache($url, $raw);
+        $this->logRequest($url, 'red', true, $duracionMs);
 
         return $data;
     }
@@ -110,7 +120,8 @@ final class FootballDataClient
         $options = [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_TIMEOUT => 20,
+            CURLOPT_TIMEOUT => $this->timeoutSeconds,
+            CURLOPT_CONNECTTIMEOUT => $this->connectTimeoutSeconds,
             CURLOPT_FOLLOWLOCATION => true,
         ];
 
@@ -148,7 +159,7 @@ final class FootballDataClient
                     'X-Auth-Token: ' . FootballData::token(),
                     'Accept: application/json',
                 ]),
-                'timeout' => 20,
+                'timeout' => $this->timeoutSeconds,
             ],
             'ssl' => [
                 'verify_peer' => FootballData::sslVerify(),
@@ -218,5 +229,35 @@ final class FootballDataClient
     private function cacheFile(string $url): string
     {
         return $this->cacheDir . '/' . hash('sha256', $url) . '.json';
+    }
+
+    private function logRequest(
+        string $url,
+        string $capa,
+        bool $ok,
+        int $duracionMs,
+        string $detalle = ''
+    ): void {
+        if (!FootballData::apiMatchesLogEnabled()) {
+            return;
+        }
+
+        $ruta = parse_url($url, PHP_URL_PATH) ?: $url;
+        $linea = sprintf(
+            '[%s] capa=%s ok=%s duracion_ms=%d ruta=%s%s',
+            date('Y-m-d H:i:s'),
+            $capa,
+            $ok ? '1' : '0',
+            $duracionMs,
+            $ruta,
+            $detalle !== '' ? ' detalle=' . $detalle : ''
+        );
+
+        $dir = dirname(__DIR__, 2) . '/storage/logs';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+
+        @file_put_contents($dir . '/api_matches.log', $linea . PHP_EOL, FILE_APPEND | LOCK_EX);
     }
 }

@@ -1,0 +1,10 @@
+[12-Jun-2026 09:28:01 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1
+[12-Jun-2026 09:44:55 America/Bogota] PHP Warning:  mysqli_connect(): php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  in C:\Personal\Mundialito\includes\database.php on line 3
+[12-Jun-2026 09:44:55 America/Bogota] [2026-06-12 09:44:55] mysqli_sql_exception: php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[12-Jun-2026 09:44:55 America/Bogota] [FATAL ERROR] mysqli_connect(): php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: / IP: 127.0.0.1
+[12-Jun-2026 14:34:50 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: / IP: 127.0.0.1
+[12-Jun-2026 14:38:31 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: / IP: 127.0.0.1
+[12-Jun-2026 14:41:29 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: / IP: 127.0.0.1
+[12-Jun-2026 17:00:29 America/Bogota] PHP Warning:  mysqli_connect(): php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  in C:\Personal\Mundialito\includes\database.php on line 3
+[12-Jun-2026 17:00:30 America/Bogota] [2026-06-12 17:00:30] mysqli_sql_exception: php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[12-Jun-2026 17:00:30 America/Bogota] [FATAL ERROR] mysqli_connect(): php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: / IP: 127.0.0.1

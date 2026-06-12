@@ -144,7 +144,7 @@ class PointsUsers extends ActiveRecord
         if ($jornada === null) {
             return [
                 'ok' => false,
-                'mensaje' => 'No hay una jornada disponible con resultados aún.',
+                'mensaje' => 'No hay una jornada con plazo de pronósticos cerrado aún.',
             ];
         }
 
@@ -190,23 +190,28 @@ class PointsUsers extends ActiveRecord
         $assetBase = app_asset_url();
         $partidosRespuesta = [];
         $totalPuntos = 0;
-        $resultadosDisponibles = false;
+        $pronosticosDisponibles = false;
+        $ahora = new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota'));
 
         foreach ($partidos as $partido) {
             $idPartido = (int) $partido->id;
             $equipoLocal = $equiposPorId[(int) $partido->id_eqL] ?? null;
             $equipoVisitante = $equiposPorId[(int) $partido->id_eqV] ?? null;
             $pronostico = $pronosticosPorPartido[$idPartido] ?? null;
+            $plazoCerrado = !$partido->permiteEdicionPronostico($ahora);
             $resultadoOficial = MatchesPointsUser::tieneResultadoOficial($partido);
             $puntos = null;
 
-            if (!$resultadoOficial || $pronostico === null) {
+            if (!$plazoCerrado || $pronostico === null) {
                 continue;
             }
 
-            $resultadosDisponibles = true;
-            $puntos = MatchesPointsUser::calcularPuntosPronostico($partido, $pronostico);
-            $totalPuntos += (int) $puntos;
+            $pronosticosDisponibles = true;
+
+            if ($resultadoOficial) {
+                $puntos = MatchesPointsUser::calcularPuntosPronostico($partido, $pronostico);
+                $totalPuntos += (int) $puntos;
+            }
 
             $nombreLocal = $equipoLocal?->nombre ?? 'Local';
             $nombreVisitante = $equipoVisitante?->nombre ?? 'Visitante';
@@ -225,20 +230,22 @@ class PointsUsers extends ActiveRecord
                     $nombreVisitante,
                     $equipoVisitante?->logo ?? null
                 ),
-                'pronostico_local' => $pronostico !== null ? (int) $pronostico->marcador_local : null,
-                'pronostico_visitante' => $pronostico !== null ? (int) $pronostico->marcador_visitante : null,
-                'resultado_local' => (int) ($partido->mar_Lo ?? 0),
-                'resultado_visitante' => (int) ($partido->mar_V ?? 0),
+                'pronostico_local' => (int) $pronostico->marcador_local,
+                'pronostico_visitante' => (int) $pronostico->marcador_visitante,
+                'resultado_local' => $resultadoOficial ? (int) ($partido->mar_Lo ?? 0) : null,
+                'resultado_visitante' => $resultadoOficial ? (int) ($partido->mar_V ?? 0) : null,
                 'resultado_oficial' => $resultadoOficial,
+                'plazo_cerrado' => true,
                 'puntos' => $puntos,
+                'fecha_digitacion' => formatear_fecha_digitacion($pronostico->fecha_creacion ?? null),
                 'hora' => trim((string) ($partido->hra_partido ?? '')),
             ];
         }
 
-        if (!$resultadosDisponibles || $partidosRespuesta === []) {
+        if (!$pronosticosDisponibles || $partidosRespuesta === []) {
             return [
                 'ok' => false,
-                'mensaje' => 'Este participante no tiene pronósticos con resultado oficial en la jornada.',
+                'mensaje' => 'Este participante no tiene pronósticos visibles en la jornada.',
                 'jornada' => $jornada,
             ];
         }

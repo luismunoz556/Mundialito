@@ -238,7 +238,7 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                             <?php endif; ?>
                         </aside>
                     </div>
-
+                    <?php if ($puedeEditarPronostico): ?>
                     <button
                         type="button"
                         class="btn btn--principal btn-guardar"
@@ -249,6 +249,7 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                     >
                         Guardar
                     </button>
+                    <?php endif; ?>
                     <?php if (!$puedeEditarPronostico): ?>
                         <p class="registro-partidos__aviso-plazo">
                             <?php if ($textoLimiteEdicion !== ''): ?>
