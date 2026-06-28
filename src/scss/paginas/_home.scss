@@ -671,6 +671,22 @@
   margin-right: auto;
 }
 
+.registro-partidos__btn-hoy {
+  align-self: flex-start;
+}
+
+.registro-partidos__sin-hoy {
+  margin: 0;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.registro-partidos__item--enfocado {
+  outline: 2px solid rgba(32, 189, 169, 0.85);
+  outline-offset: 4px;
+  border-radius: 1rem;
+}
+
 .registro-partidos__jornada-titulo {
   margin: 1.5rem 0 0.35rem;
   font-size: 1.4rem;

@@ -1369,6 +1369,72 @@
 
 // ----- Ranking fantasy (podio + tabla) -----
 .ranking-fantasy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 2rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(v.$blanco, 0.08);
+}
+
+.ranking-fantasy__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ranking-fantasy__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+@media (max-width: v.$tablet) {
+  .ranking-fantasy {
+    padding: 1.25rem;
+  }
+
+  .ranking-fantasy__fondo {
+    overflow: hidden;
+  }
+
+  .ranking-fantasy__video {
+    transform: scale(0.82);
+    transform-origin: center center;
+  }
+
+  .ranking-fantasy__overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(v.$fondoBody, 0.84) 0%,
+      rgba(v.$negro, 0.9) 100%
+    );
+  }
+}
+
+@media (max-width: v.$telefono) {
+  .ranking-fantasy__video {
+    transform: scale(0.68);
+    object-position: center top;
+  }
+}
+
+.ranking-fantasy__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(v.$fondoBody, 0.72) 0%,
+    rgba(v.$negro, 0.78) 100%
+  );
+}
+
+.ranking-fantasy__contenido {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
@@ -1399,21 +1465,29 @@
     order: 2;
     min-height: 16rem;
     border-color: rgba(250, 204, 21, 0.45);
-    background: linear-gradient(160deg, rgba(250, 204, 21, 0.18) 0%, rgba(v.$blanco, 0.06) 55%);
+    background: linear-gradient(160deg, rgba(210, 178, 54, 0.521) 0%, rgba(120, 101, 26, 0.431) 55%);
     box-shadow: 0 16px 40px rgba(250, 204, 21, 0.15);
+
   }
 
   &--plata {
     order: 1;
     min-height: 13.5rem;
-    border-color: rgba(203, 213, 225, 0.35);
+    border-color: rgba(212, 212, 213, 0.586);
+    background: linear-gradient(160deg, rgba(198, 198, 207, 0.708) 0%, rgba(117, 115, 107, 0.313) 55%);
+    .ranking-podio__diff{
+      background: v.$azul;
+    }
   }
 
   &--bronce {
     order: 3;
     min-height: 12rem;
     border-color: rgba(217, 119, 6, 0.35);
-    background: linear-gradient(160deg, rgba(217, 119, 6, 0.12) 0%, rgba(v.$blanco, 0.05) 60%);
+    background: linear-gradient(160deg, rgba(133, 78, 15, 0.55) 0%, rgba(66, 44, 14, 0.246) 55%);
+    .ranking-podio__diff{
+      background: v.$azul;
+    }
   }
 }
 
@@ -1482,7 +1556,8 @@
   overflow-x: auto;
   border-radius: 1rem;
   border: 1px solid rgba(v.$blanco, 0.1);
-  background: rgba(v.$blanco, 0.04);
+  background: rgba(v.$fondoBody, 0.55);
+  backdrop-filter: blur(4px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 }
 
@@ -1517,6 +1592,7 @@
   }
 
   &--mov {
+    text-align: center;
     min-width: 12rem;
   }
 }
@@ -1530,19 +1606,27 @@
 .ranking-tabla__fila {
   transition: background 0.15s;
 
-  &:hover {
-    background: rgba(v.$blanco, 0.04);
+  &--1 {
+    background: linear-gradient(160deg, v.$fondoBody 55%, rgba(210, 178, 54, 0.92) 100%);
   }
 
-  &--top {
-    background: rgba(v.$azul, 0.04);
+  &--2 {
+    background: linear-gradient(160deg, v.$fondoBody 55%, rgba(198, 198, 207, 0.92) 100%);
+  }
+
+  &--3 {
+    background: linear-gradient(160deg, v.$fondoBody 55%, rgba(133, 78, 15, 0.92) 100%);
+  }
+
+  &:not(&--1):not(&--2):not(&--3):hover {
+    background: rgba(v.$blanco, 0.04);
   }
 
   &--clic {
     cursor: pointer;
 
-    &:hover,
-    &:focus-visible {
+    &:not(&--1):not(&--2):not(&--3):hover,
+    &:not(&--1):not(&--2):not(&--3):focus-visible {
       background: rgba(v.$azul, 0.1);
       outline: none;
     }
@@ -1559,7 +1643,7 @@
   color: v.$blancoSuave;
   border-bottom: 1px solid rgba(v.$blanco, 0.06);
   vertical-align: middle;
-
+  
   &--pos {
     text-align: center;
     font-weight: v.$bold;
@@ -1588,6 +1672,7 @@
 
   &--mov {
     white-space: nowrap;
+    text-align: center;
   }
 }
 

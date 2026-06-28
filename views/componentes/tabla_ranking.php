@@ -5,6 +5,7 @@ $top3 = array_slice($participantes, 0, 3);
 $medallas = ['🥇', '🥈', '🥉'];
 $clasesPodio = ['ranking-podio__card--oro', 'ranking-podio__card--plata', 'ranking-podio__card--bronce'];
 $baseUrl = $baseUrl ?? app_base_url();
+$assetUrl = $assetUrl ?? app_asset_url();
 $jornadaDisponible = \Model\Matches::jornadaDisponibleActual();
 $detalleHabilitado = $jornadaDisponible !== null;
 ?>
@@ -16,6 +17,21 @@ $detalleHabilitado = $jornadaDisponible !== null;
     data-jornada-actual="<?php echo s((string) $jornadaDisponible); ?>"
     <?php endif; ?>
 >
+    <div class="ranking-fantasy__fondo" aria-hidden="true">
+        <video
+            class="ranking-fantasy__video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+        >
+            <source src="<?php echo s($assetUrl); ?>/build/img/vBack.mp4" type="video/mp4">
+        </video>
+        <div class="ranking-fantasy__overlay"></div>
+    </div>
+
+    <div class="ranking-fantasy__contenido">
     <?php if (!empty($top3)) : ?>
     <div class="ranking-podio" aria-label="Top 3 del torneo">
         <?php foreach ($top3 as $i => $p) : ?>
@@ -71,7 +87,7 @@ $detalleHabilitado = $jornadaDisponible !== null;
                 $diffLider = (int) ($p['diff_lider'] ?? 0);
                 ?>
                 <tr
-                    class="ranking-tabla__fila<?php echo $detalleHabilitado ? ' ranking-tabla__fila--clic' : ''; ?><?php echo $posicion <= 3 ? ' ranking-tabla__fila--top' : ''; ?>"
+                    class="ranking-tabla__fila<?php echo $detalleHabilitado ? ' ranking-tabla__fila--clic' : ''; ?><?php echo $posicion <= 3 ? ' ranking-tabla__fila--'.$posicion : ''; ?>"
                     data-user-id="<?php echo (int) ($p['id_user'] ?? 0); ?>"
                     data-user-nombre="<?php echo s($p['nombre'] ?? ''); ?>"
                     <?php if ($detalleHabilitado) : ?>
@@ -137,5 +153,6 @@ $detalleHabilitado = $jornadaDisponible !== null;
                 <p class="ranking-detalle__cargando">Cargando pronósticos…</p>
             </div>
         </section>
+    </div>
     </div>
 </div>

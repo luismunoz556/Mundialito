@@ -157,7 +157,7 @@ class PointsUsers extends ActiveRecord
         }
 
         $partidos = array_values(array_filter(
-            Matches::where('jornada', $jornada),
+            Matches::whereJornada($jornada),
             static fn ($partido) => (int) ($partido->libera ?? 0) === 1
         ));
 

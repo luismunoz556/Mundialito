@@ -4,6 +4,15 @@
 $equiposPorId = $equiposPorId ?? [];
 $pronosticosPorPartido = $pronosticosPorPartido ?? [];
 $puntosPorPartido = $puntosPorPartido ?? [];
+$fase = [
+    4 => 'Deiciseisavos',
+    5 => 'Octavos',
+    6 => 'Cuartos',
+    7 => 'Semifinal',
+    8 => 'Tercer puesto',
+    9 => 'Final',
+];
+
 
 $urlEscudo = static function (string $base, ?string $logo): ?string {
     $logo = trim((string) $logo);
@@ -15,29 +24,69 @@ $urlEscudo = static function (string $base, ?string $logo): ?string {
     return $base;
 };
 $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
+
+$zonaPartidos = new DateTimeZone('America/Bogota');
+$fechaHoy = (new DateTimeImmutable('now', $zonaPartidos))->format('Y-m-d');
+
+$esPartidoDeHoy = static function (?string $hraPartido) use ($zonaPartidos, $fechaHoy): bool {
+    $hraPartido = trim((string) $hraPartido);
+    if ($hraPartido === '') {
+        return false;
+    }
+
+    try {
+        $fechaPartido = new DateTimeImmutable($hraPartido, $zonaPartidos);
+    } catch (Throwable) {
+        return false;
+    }
+
+    return $fechaPartido->format('Y-m-d') === $fechaHoy;
+};
+
+$hayPartidosHoy = false;
+foreach ($partidos ?? [] as $partidoHoy) {
+    if ($esPartidoDeHoy($partidoHoy->hra_partido ?? '')) {
+        $hayPartidosHoy = true;
+        break;
+    }
+}
+
+$anclaPartidosHoyAsignada = false;
 ?>
 <div class="contenedor-principal registro-pronosticos-pagina">
     <div class="registro-pronosticos-pagina__principal">
-    <div class="pronosticos-encabezado registro-pronosticos-encabezado">
-        <div class="registro-pronosticos-encabezado__texto">
-            <h2>Registro de pronósticos</h2>
-            <p>Indica el marcador que pronosticas para cada partido disponible.</p>
+        <div class="pronosticos-encabezado registro-pronosticos-encabezado">
+            <div class="registro-pronosticos-encabezado__texto">
+                <h2>Registro de pronósticos</h2>
+                <p>Indica el marcador que pronosticas para cada partido disponible.</p>
+            </div>
         </div>
-    </div>
 
-    <?php if (empty($partidos) || $usuario->pago == 0): ?>
-        <p class="registro-partidos__vacio">
-            No hay partidos liberados aún. Cuando un administrador libere jornadas, aparecerán aquí.
-            <?php if ($usuario->pago == 0): ?>
-                <p class="registro-partidos__vacio">
-                    No has realizado el pago de inscripción.
-                </p>
-            <?php endif; ?>
+        <?php if (empty($partidos) || $usuario->pago == 0): ?>
+            <p class="registro-partidos__vacio">
+                No hay partidos liberados aún. Cuando un administrador libere jornadas, aparecerán aquí.
+                <?php if ($usuario->pago == 0): ?>
+            <p class="registro-partidos__vacio">
+                No has realizado el pago de inscripción.
+            </p>
+        <?php endif; ?>
         </p>
     <?php else: ?>
         <div class="registro-partidos">
+            <button
+                type="button"
+                class="btn btn--secundario registro-partidos__btn-hoy"
+                data-ir-partidos-hoy
+                <?php if (!$hayPartidosHoy): ?>disabled aria-disabled="true"<?php endif; ?>
+            >
+                Ir a partidos hoy
+            </button>
+            <?php if (!$hayPartidosHoy): ?>
+                <p class="registro-partidos__sin-hoy">No hay partidos programados para hoy.</p>
+            <?php endif; ?>
             <?php
             $jornadaCabecera = null;
+
             foreach ($partidos as $partido):
                 $idLocal = (int) ($partido->id_eqL ?? 0);
                 $idVis = (int) ($partido->id_eqV ?? 0);
@@ -48,6 +97,12 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                 $srcL = $urlEscudo($assetUrl ?? app_asset_url(), $eqL->logo ?? '');
                 $srcV = $urlEscudo($assetUrl ?? app_asset_url(), $eqV->logo ?? '');
                 $hora = trim((string) ($partido->hra_partido ?? ''));
+                $partidoEsHoy = $esPartidoDeHoy($hora);
+                $idAnclaHoy = '';
+                if ($partidoEsHoy && !$anclaPartidosHoyAsignada) {
+                    $idAnclaHoy = ' id="partidos-hoy"';
+                    $anclaPartidosHoyAsignada = true;
+                }
                 $j = $partido->jornada ?? '';
                 $pronosticoActual = $pronosticosPorPartido[(int) $partido->id] ?? null;
                 $valorLocal = $pronosticoActual ? (int) ($pronosticoActual->marcador_local ?? 0) : null;
@@ -63,16 +118,19 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                 $resultadoOficialDisponible = $puntosGanados !== null;
                 if ($jornadaCabecera !== $j):
                     $jornadaCabecera = $j;
-                    ?>
-                    <h3 class="registro-partidos__jornada-titulo">Jornada <?php echo s((string) $j); ?></h3>
+            ?>
+                    <h3 class="registro-partidos__jornada-titulo"><?php if ((int) $j > 3): ?><?php echo s($fase[(int) $j] ?? (string) $j); ?>
+                    <?php else: ?> Jornada <?php echo s((string) $j); ?> <?php endif; ?>
+                    </h3>
                 <?php endif; ?>
-
+                       
                 <div
-                    class="registro-partidos__item<?php echo $puedeEditarPronostico ? '' : ' registro-partidos__item--cerrado'; ?>"
+                    class="registro-partidos__item<?php echo $puedeEditarPronostico ? '' : ' registro-partidos__item--cerrado'; ?><?php echo $partidoEsHoy ? ' registro-partidos__item--hoy' : ''; ?>"
+                    <?php echo $idAnclaHoy; ?>
                     data-partido-id="<?php echo (int) $partido->id; ?>"
                     data-usuario-id="<?php echo (int) ($_SESSION['id'] ?? 0); ?>"
-                    <?php if (!$puedeEditarPronostico): ?>data-edicion-cerrada="1"<?php endif; ?>
-                >
+                    <?php if ($partidoEsHoy): ?>data-partido-hoy="1"<?php endif; ?>
+                    <?php if (!$puedeEditarPronostico): ?>data-edicion-cerrada="1" <?php endif; ?>>
                     <div class="registro-partidos__principal">
                         <article class="registro-partidos__card" aria-labelledby="partido-<?php echo (int) $partido->id; ?>-titulo">
                             <div class="registro-partidos__meta">
@@ -80,7 +138,21 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                                     Partido #<?php echo (int) $partido->id; ?>
                                 </span>
                                 <?php if ($hora !== ''): ?>
-                                    <time class="registro-partidos__hora" datetime="<?php echo s($hora); ?>">
+                                    <?php
+                                    $datetimeIso = $hora;
+                                    $fechaPartidoStr = '';
+                                    try {
+                                        $dtPartido = new DateTimeImmutable($hora, $zonaPartidos);
+                                        $datetimeIso = $dtPartido->format('c');
+                                        $fechaPartidoStr = $dtPartido->format('Y-m-d');
+                                    } catch (Throwable) {
+                                    }
+                                    ?>
+                                    <time
+                                        class="registro-partidos__hora"
+                                        datetime="<?php echo s($datetimeIso); ?>"
+                                        <?php if ($fechaPartidoStr !== ''): ?>data-fecha-partido="<?php echo s($fechaPartidoStr); ?>"<?php endif; ?>
+                                    >
                                         <?php echo s($hora); ?>
                                     </time>
                                 <?php endif; ?>
@@ -96,8 +168,7 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                                                 alt=""
                                                 width="104"
                                                 height="104"
-                                                loading="lazy"
-                                            >
+                                                loading="lazy">
                                         <?php else: ?>
                                             <span class="registro-partidos__escudo registro-partidos__escudo--placeholder" aria-hidden="true">
                                                 <?php echo s(mb_substr($nombreL, 0, 1, 'UTF-8')); ?>
@@ -122,8 +193,7 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                                             placeholder="0"
                                             autocomplete="off"
                                             <?php if (!$puedeEditarPronostico): ?>readonly disabled<?php endif; ?>
-                                            value="<?php echo is_null($valorLocal) ? '' : s((string) $valorLocal); ?>"
-                                        >
+                                            value="<?php echo is_null($valorLocal) ? '' : s((string) $valorLocal); ?>">
                                     </label>
                                     <span class="registro-partidos__separador" aria-hidden="true">—</span>
                                     <label class="registro-partidos__marcador-label">
@@ -140,8 +210,7 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                                             placeholder="0"
                                             autocomplete="off"
                                             <?php if (!$puedeEditarPronostico): ?>readonly disabled<?php endif; ?>
-                                            value="<?php echo is_null($valorVisitante) ? '' : s((string) $valorVisitante); ?>"
-                                        >
+                                            value="<?php echo is_null($valorVisitante) ? '' : s((string) $valorVisitante); ?>">
                                     </label>
                                 </div>
 
@@ -154,8 +223,7 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                                                 alt=""
                                                 width="104"
                                                 height="104"
-                                                loading="lazy"
-                                            >
+                                                loading="lazy">
                                         <?php else: ?>
                                             <span class="registro-partidos__escudo registro-partidos__escudo--placeholder" aria-hidden="true">
                                                 <?php echo s(mb_substr($nombreV, 0, 1, 'UTF-8')); ?>
@@ -172,10 +240,9 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                                     data-pronostico-timer
                                     data-limite="<?php echo s($limiteIso); ?>"
                                     data-segundos-inicial="<?php echo (int) $segundosRestantes; ?>"
-                                    <?php if (!$puedeEditarPronostico): ?>data-expirado="1"<?php endif; ?>
+                                    <?php if (!$puedeEditarPronostico): ?>data-expirado="1" <?php endif; ?>
                                     aria-live="polite"
-                                    aria-atomic="true"
-                                >
+                                    aria-atomic="true">
                                     <div class="pronostico-plazo__linea">
                                         <span class="pronostico-plazo__aviso" data-timer-titulo>
                                             <?php echo $puedeEditarPronostico ? 'Plazo abierto' : 'Plazo cerrado'; ?>
@@ -239,16 +306,15 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                         </aside>
                     </div>
                     <?php if ($puedeEditarPronostico): ?>
-                    <button
-                        type="button"
-                        class="btn btn--principal btn-guardar"
-                        data-partido-id="<?php echo (int) $partido->id; ?>"
-                        data-usuario-id="<?php echo (int) ($_SESSION['id'] ?? 0); ?>"
-                        aria-label="Guardar pronóstico del partido <?php echo (int) $partido->id; ?>"
-                        <?php echo $puedeEditarPronostico ? '' : 'disabled'; ?>
-                    >
-                        Guardar
-                    </button>
+                        <button
+                            type="button"
+                            class="btn btn--principal btn-guardar"
+                            data-partido-id="<?php echo (int) $partido->id; ?>"
+                            data-usuario-id="<?php echo (int) ($_SESSION['id'] ?? 0); ?>"
+                            aria-label="Guardar pronóstico del partido <?php echo (int) $partido->id; ?>"
+                            <?php echo $puedeEditarPronostico ? '' : 'disabled'; ?>>
+                            Guardar
+                        </button>
                     <?php endif; ?>
                     <?php if (!$puedeEditarPronostico): ?>
                         <p class="registro-partidos__aviso-plazo">
@@ -283,8 +349,7 @@ $imgBase = s($assetUrl ?? app_asset_url()) . '/build/img';
                 alt=""
                 width="160"
                 height="200"
-                loading="lazy"
-            >
+                loading="lazy">
         </picture>
     </aside>
 </div>

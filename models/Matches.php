@@ -43,6 +43,11 @@ class Matches extends ActiveRecord {
         return self::consultarSQL($query);
     }
 
+    public static function whereJornada($jornada) {
+        $query = "SELECT * FROM matches WHERE jornada = '{$jornada}' AND libera = 1 ORDER BY id DESC";
+        return self::consultarSQL($query);
+    }
+
     public static function partidosLiberados(): array
     {
         $query = "SELECT * FROM matches WHERE COALESCE(libera, 0) = 1
@@ -117,17 +122,56 @@ class Matches extends ActiveRecord {
         return $lista[0];
     }
 
-    public static function PartidomasReciente(){
-        $query = "SELECT * FROM matches 
-            WHERE hra_partido > DATE_SUB(NOW(), INTERVAL 110 MINUTE) 
-                ORDER BY hra_partido ASC 
-            LIMIT 1";
-        $resultado = self::consultarSQL($query);
-        $partido = array_shift($resultado);
+    private const MINUTOS_PRIMER_TIEMPO = 45;
+    private const MINUTOS_DESCANSO = 14;
+    private const MINUTOS_SEGUNDO_TIEMPO = 45;
+    private const MINUTOS_TIEMPO_ANADIDO = 6;
+    private const DURACION_PARTIDO_MINUTOS =
+        self::MINUTOS_PRIMER_TIEMPO
+        + self::MINUTOS_DESCANSO
+        + self::MINUTOS_SEGUNDO_TIEMPO
+        + self::MINUTOS_TIEMPO_ANADIDO;
 
-        if ($partido) {
-            return $partido;
+    public static function PartidomasReciente(): ?self
+    {
+        $ahora = new \DateTimeImmutable('now', self::zonaHorariaColombia());
+        $query = "SELECT * FROM matches
+            WHERE api IS NOT NULL AND TRIM(api) <> ''
+            ORDER BY hra_partido ASC";
+        $partidos = self::consultarSQL($query);
+
+        $proximo = null;
+
+        foreach ($partidos as $partido) {
+            $inicio = self::parsearHraPartido($partido->hra_partido);
+            if ($inicio === null) {
+                continue;
+            }
+
+            $finEstimado = $inicio->modify('+' . self::DURACION_PARTIDO_MINUTOS . ' minutes');
+
+            if ($inicio <= $ahora && $ahora < $finEstimado) {
+                return $partido;
+            }
+
+            if ($inicio > $ahora && $proximo === null) {
+                $proximo = $partido;
+            }
         }
-        return null;
+
+        return $proximo;
+    }
+
+    private static function parsearHraPartido(?string $hraPartido): ?\DateTimeImmutable
+    {
+        if ($hraPartido === null || trim($hraPartido) === '') {
+            return null;
+        }
+
+        try {
+            return new \DateTimeImmutable(trim($hraPartido), self::zonaHorariaColombia());
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

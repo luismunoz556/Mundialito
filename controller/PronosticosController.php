@@ -280,9 +280,9 @@ class PronosticosController {
                 $partido->mar_V = $visitante;
                 $partido->guardar();
             }
-
+/*
             Groups::recalcularDesdePartidos();
-
+*/
             app_redirect('/marcar_resultados?ok=1');
         }
 
