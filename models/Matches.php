@@ -174,4 +174,10 @@ class Matches extends ActiveRecord {
             return null;
         }
     }
+
+    public static function jornadaFinal(){
+        $query = "SELECT * FROM matches WHERE id = 104";
+        $resultado = self::consultarSQL($query);
+        return $resultado[0];
+    }
 }

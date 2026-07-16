@@ -34,3 +34,33 @@
 [17-Jun-2026 17:00:15 America/Bogota] PHP Warning:  Undefined array key 4 in C:\Personal\Mundialito\views\Pronosticos\registros.php on line 69
 [17-Jun-2026 17:00:15 America/Bogota] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\Personal\Mundialito\includes\funciones.php on line 13
 [17-Jun-2026 17:00:15 America/Bogota] [FATAL ERROR] htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated FILE: C:\Personal\Mundialito\includes\funciones.php LINE: 13 URI: /registro_pronosticos IP: 127.0.0.1
+[14-Jul-2026 19:00:32 America/Bogota] PHP Warning:  mysqli_connect(): php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  in C:\Personal\Mundialito\includes\database.php on line 3
+[14-Jul-2026 19:00:32 America/Bogota] [2026-07-14 19:00:32] mysqli_sql_exception: php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[14-Jul-2026 19:00:32 America/Bogota] [FATAL ERROR] mysqli_connect(): php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: / IP: 127.0.0.1
+[14-Jul-2026 19:02:27 America/Bogota] PHP Warning:  mysqli_connect(): php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  in C:\Personal\Mundialito\includes\database.php on line 3
+[14-Jul-2026 19:02:28 America/Bogota] [2026-07-14 19:02:28] mysqli_sql_exception: php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[14-Jul-2026 19:02:28 America/Bogota] [FATAL ERROR] mysqli_connect(): php_network_getaddresses: getaddrinfo for db5020574791.hosting-data.io failed: No such host is known.  FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: / IP: 127.0.0.1
+[15-Jul-2026 10:05:46 America/Bogota] [2026-07-15 10:05:46] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 10:06:31 America/Bogota] [2026-07-15 10:06:31] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 10:06:46 America/Bogota] [2026-07-15 10:06:46] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 10:06:50 America/Bogota] [2026-07-15 10:06:50] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 10:07:30 America/Bogota] [2026-07-15 10:07:30] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 10:07:46 America/Bogota] [2026-07-15 10:07:46] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 10:07:58 America/Bogota] [2026-07-15 10:07:58] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 10:08:35 America/Bogota] [2026-07-15 10:08:35] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 10:09:36 America/Bogota] [2026-07-15 10:09:36] mysqli_sql_exception: No connection could be made because the target machine actively refused it FILE: C:\Personal\Mundialito\includes\database.php LINE: 3 URI: /
+[15-Jul-2026 16:49:18 America/Bogota] PHP Warning:  Attempt to read property "id" on array in C:\Personal\Mundialito\views\Pronosticos\index.php on line 28
+[15-Jul-2026 16:50:36 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: /pronosticos IP: 127.0.0.1
+[15-Jul-2026 16:51:22 America/Bogota] PHP Warning:  Attempt to read property "id" on array in C:\Personal\Mundialito\views\Pronosticos\index.php on line 28
+[15-Jul-2026 16:51:22 America/Bogota] [FATAL ERROR] Attempt to read property "id" on array FILE: C:\Personal\Mundialito\views\Pronosticos\index.php LINE: 28 URI: /pronosticos IP: 127.0.0.1
+[15-Jul-2026 16:53:39 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: /pronosticos IP: 127.0.0.1
+[15-Jul-2026 16:53:39 America/Bogota] PHP Warning:  Attempt to read property "id" on array in C:\Personal\Mundialito\views\Pronosticos\index.php on line 28
+[15-Jul-2026 16:53:39 America/Bogota] [FATAL ERROR] Attempt to read property "id" on array FILE: C:\Personal\Mundialito\views\Pronosticos\index.php LINE: 28 URI: /pronosticos IP: 127.0.0.1
+[15-Jul-2026 16:57:25 America/Bogota] PHP Warning:  Attempt to read property "mar_Lo" on array in C:\Personal\Mundialito\views\Pronosticos\index.php on line 29
+[15-Jul-2026 16:57:25 America/Bogota] [FATAL ERROR] Attempt to read property "mar_Lo" on array FILE: C:\Personal\Mundialito\views\Pronosticos\index.php LINE: 29 URI: /pronosticos IP: 127.0.0.1
+[15-Jul-2026 16:58:55 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: /pronosticos IP: 127.0.0.1
+[15-Jul-2026 16:59:32 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: /pronosticos IP: 127.0.0.1
+[15-Jul-2026 17:00:42 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: /pronosticos IP: 127.0.0.1
+[16-Jul-2026 08:18:10 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: /pronosticos IP: 127.0.0.1
+[16-Jul-2026 08:18:47 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: /pronosticos IP: 127.0.0.1
+[16-Jul-2026 08:18:53 America/Bogota] [FATAL ERROR] Trying to access array offset on null FILE: xdebug://debug-eval LINE: 1 URI: /pronosticos IP: 127.0.0.1

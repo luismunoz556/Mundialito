@@ -1348,3 +1348,410 @@
   font-weight: 700;
   color: #fff;
 }
+
+// Revelación del campeón — fanfarria a bombos y platillos
+.revel-premio {
+  --revel-oro: #ffd54a;
+  --revel-oro-profundo: #e8a317;
+  --revel-teal: #20bda9;
+  --revel-rojo: #ff4d4d;
+  --revel-azul: #4da3ff;
+  --revel-rosa: #ff6bb5;
+  --revel-lima: #b8e63a;
+
+  position: relative;
+  margin: 0 0 3rem;
+  padding: 2.75rem 1.75rem 2.25rem;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  border: 1px solid rgba(255, 213, 74, 0.35);
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(255, 213, 74, 0.28) 0%, transparent 55%),
+    radial-gradient(circle at 12% 85%, rgba(255, 77, 77, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 88% 80%, rgba(32, 189, 169, 0.2) 0%, transparent 42%),
+    linear-gradient(160deg, #0a2f2a 0%, #0d4f96 42%, #1a2740 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.revel-premio__atmosfera {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.revel-premio__trionda {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.revel-premio__trionda-embed {
+  width: min(78%, 28rem);
+  margin: 0 !important;
+  line-height: 0;
+  filter: saturate(1.05) contrast(1.05);
+}
+
+.revel-premio__confeti {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.revel-premio__serpentinas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.revel-premio__serpentina {
+  position: absolute;
+  top: -12%;
+  width: 0.55rem;
+  height: 7.5rem;
+  border-radius: 999px;
+  opacity: 0.9;
+  transform-origin: top center;
+  animation: revel-serpentina-caer 4.8s linear infinite;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 0.55rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    background: inherit;
+    transform: translateX(-50%);
+  }
+
+  &::before { top: 28%; transform: translateX(-50%) rotate(18deg); }
+  &::after { top: 58%; transform: translateX(-50%) rotate(-16deg); }
+}
+
+@for $i from 1 through 12 {
+  .revel-premio__serpentina--#{$i} {
+    left: #{4 + ($i - 1) * 8}%;
+    animation-delay: #{($i - 1) * 0.28}s;
+    animation-duration: #{4.2 + ($i % 4) * 0.45}s;
+    background: nth(
+      (#ffd54a, #20bda9, #ff4d4d, #4da3ff, #ff6bb5, #b8e63a, #ffd54a, #20bda9, #ff4d4d, #4da3ff, #ff6bb5, #b8e63a),
+      $i
+    );
+  }
+}
+
+@keyframes revel-serpentina-caer {
+  0% {
+    transform: translateY(-20%) rotate(0deg);
+    opacity: 0;
+  }
+  8% { opacity: 0.95; }
+  100% {
+    transform: translateY(130vh) rotate(28deg);
+    opacity: 0.35;
+  }
+}
+
+.revel-premio__destellos {
+  position: absolute;
+  inset: 0;
+
+  span {
+    position: absolute;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--revel-oro);
+    box-shadow: 0 0 14px rgba(255, 213, 74, 0.9);
+    animation: revel-destello 2.6s ease-in-out infinite;
+
+    &:nth-child(1) { top: 18%; left: 14%; animation-delay: 0s; }
+    &:nth-child(2) { top: 28%; right: 16%; animation-delay: 0.6s; background: var(--revel-teal); }
+    &:nth-child(3) { bottom: 22%; left: 22%; animation-delay: 1.1s; background: var(--revel-rosa); }
+    &:nth-child(4) { bottom: 30%; right: 20%; animation-delay: 1.7s; background: var(--revel-azul); }
+  }
+}
+
+@keyframes revel-destello {
+  0%, 100% { transform: scale(0.6); opacity: 0.35; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
+.revel-premio__orquesta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin-bottom: 1.25rem;
+  min-height: 6.5rem;
+}
+
+.revel-premio__bombo {
+  position: relative;
+  width: clamp(4.5rem, 12vw, 6.25rem);
+  animation: revel-bombo-golpe 0.9s ease-in-out infinite;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
+  }
+
+  &--der {
+    animation-delay: 0.45s;
+  }
+}
+
+@keyframes revel-bombo-golpe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(4px) scale(1.06); }
+  55% { transform: translateY(-2px) scale(0.98); }
+}
+
+.revel-premio__baqueta {
+  position: absolute;
+  width: 0.28rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3d39a, #8b5a2b);
+  top: 8%;
+  transform-origin: bottom center;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -0.35rem;
+    left: 50%;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: #5c3310;
+    transform: translateX(-50%);
+  }
+
+  &--a {
+    left: 18%;
+    animation: revel-baqueta-a 0.9s ease-in-out infinite;
+  }
+
+  &--b {
+    right: 18%;
+    animation: revel-baqueta-b 0.9s ease-in-out infinite;
+  }
+}
+
+.revel-premio__bombo--der .revel-premio__baqueta--a,
+.revel-premio__bombo--der .revel-premio__baqueta--b {
+  animation-delay: 0.45s;
+}
+
+@keyframes revel-baqueta-a {
+  0%, 100% { transform: rotate(-28deg); }
+  40% { transform: rotate(12deg); }
+}
+
+@keyframes revel-baqueta-b {
+  0%, 100% { transform: rotate(28deg); }
+  40% { transform: rotate(-10deg); }
+}
+
+.revel-premio__platillos {
+  position: relative;
+  width: clamp(5.5rem, 14vw, 7.5rem);
+  height: 4.5rem;
+  display: grid;
+  place-items: center;
+}
+
+.revel-premio__platillo {
+  position: absolute;
+  width: 3.4rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 40%, #fff6c8 0%, #ffd54a 35%, #c98912 100%);
+  box-shadow:
+    0 0 18px rgba(255, 213, 74, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transform-origin: center;
+
+  &--izq {
+    left: 0.35rem;
+    animation: revel-platillo-izq 1.2s ease-in-out infinite;
+  }
+
+  &--der {
+    right: 0.35rem;
+    animation: revel-platillo-der 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes revel-platillo-izq {
+  0%, 100% { transform: rotate(-18deg) translateX(0); }
+  45% { transform: rotate(8deg) translateX(1.1rem); }
+}
+
+@keyframes revel-platillo-der {
+  0%, 100% { transform: rotate(18deg) translateX(0); }
+  45% { transform: rotate(-8deg) translateX(-1.1rem); }
+}
+
+.revel-premio__crash {
+  position: absolute;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 213, 74, 0.55);
+  opacity: 0;
+  animation: revel-crash 1.2s ease-out infinite;
+}
+
+@keyframes revel-crash {
+  0%, 40% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  48% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.revel-premio__contenido {
+  position: relative;
+  z-index: 2;
+}
+
+.revel-premio__etiqueta {
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 213, 74, 0.92);
+  text-shadow: 0 0 18px rgba(255, 213, 74, 0.35);
+}
+
+.revel-premio__titulo {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.7rem, 4vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+.revel-premio__corona {
+  font-size: clamp(2.4rem, 5vw, 3.2rem);
+  line-height: 1;
+  margin-bottom: 0.35rem;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+  animation: revel-corona 2.4s ease-in-out infinite;
+}
+
+@keyframes revel-corona {
+  0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+  50% { transform: translateY(-6px) rotate(6deg) scale(1.08); }
+}
+
+.revel-premio__nombre {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #fffef5 0%, #ffd54a 42%, #ff9f1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 16px rgba(255, 213, 74, 0.4));
+  animation: revel-nombre-entrada 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes revel-nombre-entrada {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.revel-premio__puntos-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0 auto 1rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: 1rem;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 213, 74, 0.28);
+  box-shadow: inset 0 0 24px rgba(255, 213, 74, 0.06);
+}
+
+.revel-premio__puntos-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.revel-premio__puntos {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--revel-teal);
+  text-shadow: 0 0 20px rgba(32, 189, 169, 0.45);
+}
+
+.revel-premio__mensaje {
+  margin: 0 auto;
+  max-width: 32rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+
+  &--vacio {
+    max-width: 28rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revel-premio__serpentina,
+  .revel-premio__bombo,
+  .revel-premio__baqueta,
+  .revel-premio__platillo,
+  .revel-premio__crash,
+  .revel-premio__corona,
+  .revel-premio__destellos span,
+  .revel-premio__nombre {
+    animation: none !important;
+  }
+}

@@ -566,15 +566,131 @@ function iniciarIrPartidosHoy() {
     });
 }
 
+function iniciarConfetiRevelPremio() {
+    const seccion = document.querySelector('[data-revel-premio][data-revel-activo="1"]');
+    const canvas = seccion?.querySelector('[data-revel-confeti]');
+    if (!seccion || !(canvas instanceof HTMLCanvasElement)) {
+        return;
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        return;
+    }
+
+    const colores = ['#ffd54a', '#20bda9', '#ff4d4d', '#4da3ff', '#ff6bb5', '#b8e63a', '#ffffff'];
+    let ancho = 0;
+    let alto = 0;
+    let animacionId = 0;
+    let ultimoFrame = 0;
+
+    const piezas = Array.from({ length: 70 }, () => ({
+        x: 0,
+        y: 0,
+        w: 4 + Math.random() * 6,
+        h: 8 + Math.random() * 12,
+        vx: -1.2 + Math.random() * 2.4,
+        vy: 1.4 + Math.random() * 2.2,
+        rot: Math.random() * Math.PI * 2,
+        vr: -0.12 + Math.random() * 0.24,
+        color: colores[Math.floor(Math.random() * colores.length)],
+        curva: Math.random() > 0.45
+    }));
+
+    function redimensionar() {
+        const rect = seccion.getBoundingClientRect();
+        ancho = Math.max(1, Math.floor(rect.width));
+        alto = Math.max(1, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(ancho * dpr);
+        canvas.height = Math.floor(alto * dpr);
+        canvas.style.width = `${ancho}px`;
+        canvas.style.height = `${alto}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        piezas.forEach((pieza) => {
+            pieza.x = Math.random() * ancho;
+            pieza.y = Math.random() * alto - alto;
+        });
+    }
+
+    function dibujarPieza(pieza) {
+        ctx.save();
+        ctx.translate(pieza.x, pieza.y);
+        ctx.rotate(pieza.rot);
+        ctx.fillStyle = pieza.color;
+
+        if (pieza.curva) {
+            ctx.beginPath();
+            ctx.moveTo(-pieza.w / 2, 0);
+            ctx.quadraticCurveTo(0, pieza.h * 0.55, pieza.w / 2, pieza.h);
+            ctx.quadraticCurveTo(0, pieza.h * 0.35, -pieza.w / 2, 0);
+            ctx.fill();
+        } else {
+            ctx.fillRect(-pieza.w / 2, -pieza.h / 2, pieza.w, pieza.h);
+        }
+
+        ctx.restore();
+    }
+
+    function frame(ahora) {
+        if (!ultimoFrame) {
+            ultimoFrame = ahora;
+        }
+        const dt = Math.min((ahora - ultimoFrame) / 16.67, 2.5);
+        ultimoFrame = ahora;
+
+        ctx.clearRect(0, 0, ancho, alto);
+
+        piezas.forEach((pieza) => {
+            pieza.x += pieza.vx * dt;
+            pieza.y += pieza.vy * dt;
+            pieza.rot += pieza.vr * dt;
+            pieza.vx += Math.sin((ahora / 400) + pieza.y * 0.02) * 0.02 * dt;
+
+            if (pieza.y > alto + 24) {
+                pieza.y = -20;
+                pieza.x = Math.random() * ancho;
+            }
+            if (pieza.x < -20) {
+                pieza.x = ancho + 10;
+            }
+            if (pieza.x > ancho + 20) {
+                pieza.x = -10;
+            }
+
+            dibujarPieza(pieza);
+        });
+
+        animacionId = requestAnimationFrame(frame);
+    }
+
+    redimensionar();
+    window.addEventListener('resize', redimensionar, { passive: true });
+    animacionId = requestAnimationFrame(frame);
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            cancelAnimationFrame(animacionId);
+            ultimoFrame = 0;
+            return;
+        }
+        animacionId = requestAnimationFrame(frame);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     animarContadoresBolsa();
     iniciarTimersPronostico();
     iniciarDetalleRanking();
     iniciarTogglePassword();
     iniciarIrPartidosHoy();
-
     iniciarToggleEscudos();
-
+    iniciarConfetiRevelPremio();
 });
 
 function iniciarToggleEscudos() {

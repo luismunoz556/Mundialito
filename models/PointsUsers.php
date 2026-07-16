@@ -35,7 +35,7 @@ class PointsUsers extends ActiveRecord
                     COALESCE(pu.ant_position, 0) AS ant_position
                   FROM usuarios u
                   LEFT JOIN " . static::$tabla . " pu ON pu.id_user = u.id
-                  WHERE u.admin = 0
+                  WHERE u.admin = 0 and u.aprobado = 1 and u.pago = 1
                   ORDER BY 
                     CASE WHEN COALESCE(pu.points, 0) = 0 AND COALESCE(pu.position, 0) = 0 THEN 1 ELSE 0 END,
                     COALESCE(pu.position, 9999) ASC,
@@ -260,5 +260,13 @@ class PointsUsers extends ActiveRecord
             'partidos' => $partidosRespuesta,
             'total_puntos' => $totalPuntos,
         ];
+    }
+
+    public static function GanaPremio(){
+        $query = "SELECT MAX(points) as points , id_user FROM " . static::$tabla . " GROUP BY id_user ORDER BY points DESC LIMIT 1";
+        $resultado = self::$db->query($query);
+        $fila = $resultado->fetch_assoc();
+        return $fila;
+       
     }
 }

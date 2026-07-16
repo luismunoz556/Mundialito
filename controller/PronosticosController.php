@@ -48,6 +48,14 @@ class PronosticosController {
             app_redirect('/pronosticos?jornadas=1');
         }
 
+        $ganador = PointsUsers::GanaPremio();
+        $usuario = Usuario::find($ganador['id_user']);
+        if (!$usuario) {
+            $ganador = null;
+        }
+        $jornadaFinal = Matches::jornadaFinal();
+
+
         $router->render('Pronosticos/index', [
             'jornadas' => $jornadas,
             'grupos' => Groups::datosParaVista(),
@@ -56,6 +64,9 @@ class PronosticosController {
             'marcadoresActualizados' => isset($_GET['actualizado']) && $_GET['actualizado'] === '1',
             'usuariosGuardados' => isset($_GET['usuarios']) && $_GET['usuarios'] === '1',
             'jornadasGuardadas' => isset($_GET['jornadas']) && $_GET['jornadas'] === '1',
+            'jornadaFinal' => $jornadaFinal,
+            'ganador' => $ganador,
+            'usuario' => $usuario,
         ], 'layaout_home');
     }
 

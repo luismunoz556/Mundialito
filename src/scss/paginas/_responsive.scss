@@ -282,6 +282,43 @@
     grid-template-columns: 1fr;
   }
 
+  .revel-premio {
+    padding: 2rem 1.1rem 1.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .revel-premio__orquesta {
+    gap: 0.65rem;
+    min-height: 5.25rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .revel-premio__trionda {
+    opacity: 0.16;
+  }
+
+  .revel-premio__trionda-embed {
+    width: min(88%, 18rem);
+  }
+
+  .revel-premio__bombo {
+    width: 4rem;
+  }
+
+  .revel-premio__platillos {
+    width: 4.75rem;
+    height: 3.6rem;
+  }
+
+  .revel-premio__platillo {
+    width: 2.6rem;
+    height: 0.55rem;
+  }
+
+  .revel-premio__mensaje {
+    font-size: 0.98rem;
+  }
+
   .config-jornadas,
   .gestion-usuarios {
     padding: 1.25rem;

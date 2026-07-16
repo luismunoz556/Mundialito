@@ -25,7 +25,14 @@ $esAdmin = !empty($_SESSION['admin']);
     </div>
 
     <?php include __DIR__ . '/../componentes/bolsa_premio.php'; ?>
-
+    <?php 
+        if($jornadaFinal->mar_Lo != null && $jornadaFinal->mar_V != null){
+            include __DIR__ . '/../componentes/revelPremio.php';
+        }
+       
+      ?> 
+        
+   
     <?php
     $modoNav = 'cards';
     $claseExtra = 'pronosticos-grupos';
